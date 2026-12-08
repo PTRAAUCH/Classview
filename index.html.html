@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class View – BGE Tracker</title>
+<style>
+:root{
+  --navy:#203864; --navy-2:#2f4f86; --red:#C91D1B; --ink:#1d2433; --muted:#5f6b7d; --line:#d9dee7;
+  --bg:#f4f6fa; --card:#ffffff; --chip:#eef2f8;
+  --g1:#a9d08e; --g2:#e2efda; --amber:#ffeb9c; --redbg:#ffc7ce; --green:#c6efce; --grey:#a6a6a6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{height:46px;background:#fff;border-radius:4px;padding:2px}
+header h1{font-size:19px;margin:0;font-weight:600}
+header .sub{font-size:12px;opacity:.8}
+header .values{margin-left:auto;font-size:11px;letter-spacing:2px;font-weight:700;color:#ffd5d4}
+main{padding:16px 20px;max-width:1500px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-width:150px;background:#fff}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:7px 14px}
+button.ghost{background:#fff;color:var(--navy)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tab{padding:5px 12px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:8px;padding:10px 12px}
+.tiles2{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile.wide{grid-column:span 2} .tile.wide .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.tile.wide{grid-column:auto}}
+.flag.int{background:#dff0d8;color:#2e6b22}.flag.hw{background:#fff1c9;color:#8a5a00}
+h4{margin:14px 0 6px;color:var(--navy);font-size:13px}
+.list.scroll{max-height:150px;overflow:auto;padding-right:4px}
+.list .name{font-weight:500}
+.pill{padding:0 5px;border-radius:3px;font-weight:700;white-space:nowrap}
+.sect{font-size:14px;color:#5b3f8c;margin:4px 0 8px;text-transform:uppercase;letter-spacing:.6px}
+.tiles3 .tile{border-left-color:#7a5bb5;background:#faf8fe}
+.need.info{background:#eef1f6;color:#44546a;font-weight:500}
+.need{display:inline-block;background:#ece6f7;color:#4b3378;border-radius:3px;padding:0 5px;margin:1px 3px 1px 0;font-size:11px;font-weight:600}
+.c-learn{--c:#6b4bb0;--cb:#efe9fa}.c-sens{--c:#1f6fb2;--cb:#e4f0fb}.c-med{--c:#b0413e;--cb:#fbe9e8}.c-comm{--c:#1e7d5a;--cb:#e3f4ec}.c-other{--c:#5a6475;--cb:#eef1f5}
+.ntag{display:inline-block;border-radius:12px;padding:1px 9px;margin:2px 4px 2px 0;font-size:12px;font-weight:600;color:var(--c);background:var(--cb);white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin:0 4px 0 10px;vertical-align:middle}
+h3.sub{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#5b3f8c;margin:2px 0 8px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.grp{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:8px 11px;background:#fff}
+.grp h4{margin:0 0 5px;font-size:13px;color:var(--c)} .grp ul{margin:0;padding:0;list-style:none;font-size:12.5px} .grp li{padding:1px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 18px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;border-left:5px solid var(--c)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:6px}
+.card .helps{margin-top:6px;font-size:12.5px;background:#fffbea;border-radius:5px;padding:4px 7px}
+.badge{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:0 6px;white-space:nowrap}
+.tile h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+.big{font-size:26px;font-weight:700;color:var(--navy)}
+.small{font-size:12px;color:var(--muted)}
+.list{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 4px;background:#eee}
+.bar span{display:block;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:12.5px;user-select:none}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip .n{opacity:.7;margin-left:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--navy);color:#fff;font-weight:600;padding:7px 6px;text-align:center;position:sticky;top:0;cursor:pointer;white-space:nowrap}
+th:first-child{text-align:left}
+td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center}
+td:first-child{text-align:left}
+tr:hover td{background:#f7f9fc}
+.name{color:var(--navy);font-weight:600;cursor:pointer;text-decoration:underline dotted}
+.lv{font-weight:700}.lv0{color:var(--grey);font-style:italic;font-weight:400}
+.e1{background:var(--g1)}.e2{background:var(--g2)}.e3{background:var(--amber)}.e4{background:var(--redbg)}
+.ok{background:var(--green)}.am{background:var(--amber)}.bad{background:var(--redbg)}
+.pill.due{background:var(--red);color:#fff}
+td.n5{background:#c6efce;color:#375623;font-weight:700} td.mm{background:#f4b183;color:#833c0b;font-weight:700}.pill.soon{background:var(--amber)}
+.flag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:4px;margin:1px;background:#e8ecf4;color:var(--navy)}
+.flag.lit{background:#fde2e1;color:var(--red)}
+.tablewrap{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.key{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+dialog{border:none;border-radius:10px;padding:0;max-width:820px;width:95%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog .hd{background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+dialog .bd{padding:14px 16px;max-height:70vh;overflow:auto}
+dialog.wide{max-width:1320px}
+.fbform{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 14px}
+.fbform textarea{font:inherit;width:100%;min-height:90px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.fbform input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.rate{display:flex;gap:4px;flex-wrap:wrap}.rate label{border:1px solid var(--line);border-radius:14px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.rate input{display:none}.rate input:checked+span{font-weight:700;color:var(--navy)}.rate label:has(input:checked){background:var(--chip);border-color:var(--navy)}
+#repTbl td{font-size:12.5px} #repTbl td.l{text-align:left}
+.notice{background:#fff8e1;border:1px solid #f2d48a;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+@media (max-width:700px){main{padding:10px}.big{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="Auchenharvie Academy crest">
+  <div><h1>Class View</h1><div class="sub">Auchenharvie Academy · BGE Tracker</div></div>
+  <div class="values">RESPECT · EQUALITY · DETERMINATION</div>
+  <button class="ghost" id="fbBtn" title="Beta testing: tell us what works and what doesn't">Give feedback</button>
+</header>
+<main>
+  <div class="panel" id="loader">
+    <div class="row" id="olBox" style="display:none">
+      <div style="flex:1;min-width:260px">
+        <strong>Tracking data from SharePoint</strong>
+        <div class="small">Class View reads the trackers and the Interventions book straight from the BGE Tracking folder, using your Glow sign-in. Nothing is saved on this device. Click <b>Reload latest</b> to pick up changes made since you opened it.</div>
+      </div>
+      <a id="intLink" class="ghost" target="_blank" rel="noopener" style="display:none;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--navy);font-weight:600">Add an intervention ↗</a>
+      <button id="olReload">Reload latest</button>
+      <button class="ghost" id="olSignIn" style="display:none">Sign in with Glow</button>
+      <button class="ghost" id="olSignOut">Sign out</button>
+      <button class="ghost" id="olLocal" title="Open a copy saved on this computer instead">Other ways to open…</button>
+    </div>
+    <div class="row" id="localBox">
+      <div style="flex:1;min-width:260px">
+        <strong>Open the tracking folder</strong>
+        <div class="small">Click <b>Open tracking folder</b> and choose the BGE Tracking folder – the trackers and Interventions books in it load automatically. Your browser may say "upload" – nothing leaves this computer. </div>
+      </div>
+      <input type="file" id="file" accept=".xlsx,.xlsm" multiple style="display:none">
+      <input type="file" id="folder" webkitdirectory directory multiple style="display:none">
+      <button onclick="document.getElementById('folder').click()">Open tracking folder…</button>
+      <button class="ghost" onclick="document.getElementById('file').click()">Open file(s)…</button>
+      <button class="ghost" id="sampleBtn">Try with sample data</button>
+    </div>
+    <div class="small" id="status" style="margin-top:8px"></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div id="sampleNote" class="notice" style="display:none">Sample data – made-up pupils for preview only.</div>
+    <div class="panel">
+      <div class="row">
+        <label class="f" id="bookWrap">Year group <select id="book"></select></label>
+        <label class="f">View by
+          <select id="mode"><option value="teacher">Teacher</option><option value="class">Class</option><option value="reg">Register class</option></select></label>
+        <label class="f" id="teacherWrap">Teacher <select id="teacher"></select></label>
+        <label class="f">Class <select id="cls"></select></label>
+        <label class="f">Tracking point <select id="point"></select></label>
+        <label class="f">Search pupil <input type="search" id="search" placeholder="Name…"></label>
+        <button class="ghost" id="repBtn" style="margin-left:auto;display:none">Interventions report</button>
+      </div>
+      <div class="tabs" id="subjTabs"></div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+    <div class="tiles tiles2" id="tiles2"></div>
+    <div id="infoWrap" style="display:none"><h2 class="sect">Class information</h2><div class="tiles tiles3" id="tiles3"></div></div>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <div class="chips" id="chips"></div>
+        <button class="ghost" id="clearBtn">Clear filters</button>
+      </div>
+      <div class="key">Filters combine (e.g. FSM + Below expectation). Click a column heading to sort. Click a name for the pupil's full profile.
+        <b>Low literacy</b> = Reading or Writing below where a 3rd Level Pathway learner is expected to be. <b>Low numeracy</b> = the same for Numeracy.</div>
+    </div>
+
+    <div class="tablewrap"><table id="tbl"></table></div>
+    <div id="asnCardsWrap" style="display:none"><h2 class="sect">ASN – pupil cards</h2><div class="cards" id="asnCards"></div></div>
+    <div class="key">Levels: the number is the level secured (2 = 2nd level secured); A / B / C = beginning / making progress / making good progress towards the next level (2B = 2nd secured, making progress towards 3rd) · greyed 0A–0C = no level yet ·
+      E/B/H 1 best – 4 concern · Path = pathway from the Pathway Matrix (green L4 = on track for National 5; orange = SEEMiS shows a different pathway – hover to see it) · vs Exp = steps above (+) / below (–) the expectation for that pathway · Attendance: red under 80%, amber 80–90%.</div>
+    <div id="asnGroupsWrap" style="display:none"><h2 class="sect">ASN by need <span class="small" id="asnKey"></span></h2><div class="groups" id="asnGroups"></div></div>
+  </div>
+</main>
+
+<dialog id="dlg"><div class="hd"><strong id="dlgTitle"></strong><button class="ghost" onclick="dlg.close()">Close</button></div><div class="bd" id="dlgBody"></div></dialog>
+<dialog id="rep" class="wide"><div class="hd"><strong>Interventions report</strong><button class="ghost" onclick="rep.close()">Close</button></div>
+  <div class="bd"><div class="row" id="repFilters"></div><div class="small" id="repSum" style="margin:10px 0"></div>
+  <div class="tablewrap" style="max-height:55vh"><table id="repTbl"></table></div></div></dialog>
+<dialog id="fbd"><div class="hd"><strong>Give feedback / Beta review</strong><button class="ghost" onclick="fbd.close()">Close</button></div><div class="bd" id="fbBody"></div></dialog>
+
+<script>
+"use strict";
+/* ===================== ONLINE SET-UP (for IT) =====================
+   Fill these three in to have Class View read the books straight from SharePoint / OneDrive using the staff member's
+   Glow (Microsoft 365) sign-in. Leave them blank and Class View works from a folder on this computer, as before.
+   - clientId:   Application (client) ID of an Entra ID app registration, platform "Single-page application",
+                 redirect URI = the exact web address this page is hosted at. Delegated permission: Microsoft Graph Files.Read.All.
+   - tenant:     Directory (tenant) ID or domain of the Glow Microsoft 365 tenant ("" = any work/school account).
+   - folderLink: the SharePoint "Copy link" address of the BGE Tracking folder (both trackers + the Interventions book).
+   Nothing is stored on a server: the page downloads the books into the browser and only works for staff who can open the folder. */
+const ONLINE = {
+  clientId:   "",
+  tenant:     "",
+  folderLink: ""
+};
+const POINTS =["S1 T1","S1 T2","S2 T1","S2 T2","S3 T1","S3 T2"];
+const CODES = ["E","EA","EB","EC","1","1A","1B","1C","2","2A","2B","2C","3","3A","3B","3C","4","4A","4B","4C"];
+const DEFAULT_MAP = {"Numeracy (N)|Math":"Maths","Numeracy (N)":"Numeracy","CFE Numeracy":"Numeracy","Mathematics":"Maths",
+ "Art & Design":"Art & Design","CfE Digital Literacy":"Digital Literacy","Drama":"Drama","English":"English",
+ "Listening & Talking (ELT)":"Listening & Talking","Reading (ER)":"Reading","Writing (EW)":"Writing","Media Studies":"Media",
+ "Modern Languages":"Modern Languages","Music":"Music","PE":"PE","Religious Studies":"RE","Science":"Science",
+ "Social Subjects":"Social Subjects","Technologies PLC":"Technologies","Hospitality":"Hospitality","Young STEM Leaders":"Young STEM Leaders"};
+const HI="4th Level Pathway", MID="3rd Level Pathway", LO="Low";
+const BANDOF={[HI]:HI,[MID]:MID,[LO]:LO,"Higher":HI,"Middle":MID,"Lower":LO};   // old tracker names still work
+const BAND_SHORT={[HI]:"4th Lvl",[MID]:"3rd Lvl",[LO]:"Low"};
+let D = null;           // loaded data
+let S = {mode:"teacher", teacher:"", cls:"", point:-1, subj:"", search:"", filters:new Set(), sort:{k:"name",dir:1}};
+
+// ---------- level parsing (matches the tracker) ----------
+function parseLevel(raw){
+  if(raw===undefined||raw===null||raw==="") return null;
+  let c = String(raw).trim().toUpperCase().replace(/\s+/g,"");
+  if(c==="NOTASSESSED"||c==="MILESTONES"||c==="NA"||c==="N/A") return {code:"NA",score:null};
+  let m = c.match(/^(E|0?\d{1,2})\.?([ABCD])?$/);
+  if(!m) return {code:"??",score:null};
+  let lv = m[1], st = m[2];
+  // the number is the level secured; A/B/C = beginning / making progress / making good progress towards the next level
+  // order: E, EA, EB, EC, 1, 1A, 1B, 1C, 2, 2A … 4C  (score 1 … 20)
+  if(lv==="E"){ return st ? {code:"E"+st, score: st==="D"?null:"ABC".indexOf(st)+2} : {code:"E",score:1}; }
+  let n = parseInt(lv,10);
+  if(n===0) return {code: st ? "0"+st : "0", score:null};
+  if(!st) return {code:String(n), score:n*4+1};
+  if(st==="D") return {code:n+"D",score:null};
+  return {code:n+st, score:n*4+"ABC".indexOf(st)+2};
+}
+const num = v => (v===null||v===undefined||v==="") ? null : (isNaN(+v)?null:+v);
+const yes = v => v!==null && v!==undefined && /^y/i.test(String(v).trim());
+
+
+// ---------- tiny built-in .xlsx reader (no internet needed) ----------
+async function inflateRaw(u8){ const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return new Uint8Array(await new Response(s).arrayBuffer()); }
+async function openXlsx(buf){
+  const dv=new DataView(buf), u8=new Uint8Array(buf), td=new TextDecoder();
+  let e=buf.byteLength-22; while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error("not an .xlsx file");
+  let p=dv.getUint32(e+16,true); const n=dv.getUint16(e+10,true), files={};
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));
+    const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    files[name]={method,data:u8.subarray(start,start+csize)}; p+=46+nl+xl+cl;
+  }
+  const text=async nm=>{ const f=files[nm]; if(!f) return null; const d=f.method===8? await inflateRaw(f.data): f.data; return td.decode(d); };
+  const ent=s=>s.replace(/&(lt|gt|quot|apos|amp|#\d+|#x[0-9a-f]+);/gi,(m,c)=>({lt:"<",gt:">",quot:'"',apos:"'",amp:"&"}[c.toLowerCase()] ?? (c[1].toLowerCase()==="x"?String.fromCodePoint(parseInt(c.slice(2),16)):String.fromCodePoint(+c.slice(1)))));
+  const wbx=await text("xl/workbook.xml"), rels=await text("xl/_rels/workbook.xml.rels");
+  const relMap={}; (rels.match(/<Relationship\b[^>]*>/g)||[]).forEach(r=>{ const id=(r.match(/\bId="([^"]+)"/)||[])[1], tg=(r.match(/\bTarget="([^"]+)"/)||[])[1]; if(id&&tg) relMap[id]=tg.replace(/^\/?xl\//,"").replace(/^\//,""); });
+  const sheets={}; (wbx.match(/<sheet\b[^>]*>/g)||[]).forEach(s=>{ const nm=ent((s.match(/\bname="([^"]*)"/)||[])[1]||""), id=(s.match(/r:id="([^"]+)"/)||[])[1]; if(id) sheets[nm]="xl/"+relMap[id]; });
+  const sstx=await text("xl/sharedStrings.xml"); const sst=[];
+  if(sstx) (sstx.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(si=>{ sst.push(ent((si.match(/<t[^>]*>[\s\S]*?<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,"")).join(""))); });
+  const colIdx=c=>{ let n=0; for(const ch of c) n=n*26+ch.charCodeAt(0)-64; return n-1; };
+  const val=(attrs,inner)=>{ if(inner===undefined) return null; const t=(attrs.match(/\bt="([^"]+)"/)||[])[1];
+    if(t==="inlineStr"){ const m=inner.match(/<t[^>]*>([\s\S]*?)<\/t>/); return m?ent(m[1]):null; }
+    const v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1]; if(v===undefined) return null;
+    if(t==="s") return sst[+v]; if(t==="str"||t==="e") return ent(v); if(t==="b") return v==="1"; const x=+v; return isNaN(x)?ent(v):x; };
+  const cellRe=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  return {
+    names:Object.keys(sheets),
+    async rows(nm, firstRow=1){ const x=await text(sheets[nm]); if(!x) return []; const out=[]; let m; cellRe.lastIndex=0;
+      while((m=cellRe.exec(x))){ const r=+m[2]; if(r<firstRow) continue; const v=val(m[3],m[4]); if(v===null||v==="") continue;
+        (out[r-firstRow]=out[r-firstRow]||[])[colIdx(m[1])]=v; }
+      return out; },
+    async cells(nm, refs){ const x=await text(sheets[nm]); const res={}; if(!x) return res;
+      refs.forEach(ref=>{ const m=x.match(new RegExp('<c r="'+ref+'"([^>]*?)(?:\\/>|>([\\s\\S]*?)<\\/c>)')); res[ref]=m?val(m[1],m[2]):null; }); return res; }
+  };
+}
+
+// ---------- load Interventions books (Master + pupil tabs) ----------
+let INT=null;
+const xlDate = v => { if(v==null||v==="") return null; if(typeof v==="number") return new Date(Math.round((v-25569)*864e5));
+  const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/); if(m){ const y=+m[3]<100?2000+ +m[3]:+m[3]; return new Date(Date.UTC(y,+m[2]-1,+m[1])); } return null; };
+const today0 = () => { const t=new Date(); return new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())); };
+const sessionStart = () => { const t=today0(), y=t.getUTCMonth()>=7?t.getUTCFullYear():t.getUTCFullYear()-1; return new Date(Date.UTC(y,7,1)); };
+const fmtD = d => d? d.toLocaleDateString("en-GB",{timeZone:"UTC",day:"2-digit",month:"short",year:"2-digit"}) : "";
+const INT_SUBJ = {"Listening & Talking":"English","Reading":"English","Writing":"English","Numeracy":"Maths"};
+// Tier 1 (TMI spec, Dec 2026): Main category 1A (T1.01–T1.12), Sub-category 1B, Custom 4, Review timescale 2, Impact rating 3
+const FB_DEFAULT={fb1:["BGE Tracker (S1–S3)","Senior Phase Tracker (S4–S6)","Tier 1 Interventions & Timescales","Equity Filters / Dashboard Views"],
+  fb2:["Navigation & Speed (Inline Layout)","Tier 1 Dropdowns, Timescales & Impact Ratings","Data Visibility (CAT4, Equity & Prior Attainment)","Workload & Duplicate Spreadsheet Reduction","Dashboard, Reporting & CLPL Needs","Bug / Technical Glitch / What Worked Well"],
+  fb3:["1 = Strongly Disagree","2 = Disagree","3 = Neutral / Mixed","4 = Agree","5 = Strongly Agree"],
+  roles:["Class teacher","PT / Faculty Leader","Pupil Support","SLT","Support staff","Other"], stages:["BGE","Senior Phase"],
+  depts:["Art & Design","Business & Computing","Drama","English","Home Economics / Hospitality","Maths","Modern Languages","Music","PE","RE","Science","Social Subjects","Technologies","Pupil Support / Guidance","Support for Learning","SLT","Other"]};
+let FBL=FB_DEFAULT;
+const isHome = e => e.cat==="Contact home" || (e.code==="T1.12" && /home/i.test(e.sub||""));
+async function loadInterventions(X, into){
+  const LI=await X.rows("Intervention Lists",1), at=(r,c)=>(LI[r-1]||[])[c];
+  const cat={}, days={}, shortOf={}, tdays={}, track=[];
+  const isNew=/^Main category/.test(String(at(4,0)||""));
+  if(isNew){
+    for(let r=5;r<=16;r++){ const m=at(r,0); if(m) shortOf[String(m).slice(0,5)]=String(at(r,1)||m).trim(); }
+    for(let r=34;r<=38;r++){ const t=at(r,0); if(t) tdays[String(t).trim()]=num(at(r,1)); }
+    for(let r=67;r<=72;r++){ const d=xlDate(at(r,0)); if(d) track.push(d); } track.sort((a,b)=>a-b);
+    const colL=c=>{ const o=[]; for(let r=5;r<=40;r++){ const v=at(r,c); if(v!=null&&v!=="") o.push(String(v).trim()); } return o; };
+    const fb={fb1:colL(16),fb2:colL(17),fb3:colL(18),roles:colL(20),stages:colL(21),depts:colL(22)};
+    FBL=Object.fromEntries(Object.entries(FB_DEFAULT).map(([k,v])=>[k,fb[k]&&fb[k].length?fb[k]:v]));
+  } else (LI.slice(4)).forEach(r=>{ if(!r) return; if(r[0]) cat[String(r[0]).trim()]=r[1]||"Other";
+    if(r[13]!=null&&r[14]!=null&&!isNaN(+r[14])) days[String(r[13]).trim()]=+r[14]; });
+  const by=into.by; into.who=into.who||{}; let n=0, pupils=0;
+  for(const nm of X.names.filter(n=>/^(S\d-)?\d+$/.test(n))){
+    const c=await X.cells(nm,["E3","B3","H3","K3"]); const scn=c.E3!=null?String(c.E3).trim():""; if(!scn) continue; pupils++;
+    into.who[scn]={name:String(c.B3||"").trim(), reg:String(c.H3||"").trim(), yr:String(c.K3||(nm.match(/^S\d/)||[""])[0]||"").trim()};
+    const list=by[scn]||(by[scn]=[]);
+    const all=await X.rows(nm,1); const hi=all.findIndex(r=>r&&r[0]==="Subject"&&/^Date/.test(String(r[1]||""))); if(hi<0) continue;
+    const C={}; all[hi].forEach((h,j)=>{ if(h!=null) C[String(h).trim()]=j; });
+    const g=(r,k)=> C[k]===undefined? null : r[C[k]];
+    const fixS=s=>{ s=String(s||"").trim(); return s==="Home Economics"?"Hospitality":s; };
+    if(C["Main category (1A)"]!==undefined){
+      all.slice(hi+1).forEach(r=>{ if(!r) return; const main=g(r,"Main category (1A)"), sub=g(r,"Sub-category (1B)"), cus=g(r,"Custom intervention (4) – optional");
+        if(!main&&!cus) return;
+        const code=main?String(main).slice(0,5):"", date=xlDate(g(r,"Date started")), ts=String(g(r,"Review timescale (2)")||"").trim();
+        let review=xlDate(g(r,"Own review date"))||xlDate(g(r,"Review date (auto)"));
+        if(!review&&date&&ts){ const k=ts.charAt(0), dd=tdays[ts];
+          if((k==="1"||k==="2")&&dd) review=new Date(+date+dd*864e5);
+          else if(k==="4") review=track.find(t=>t>date)||null;
+          else if(k==="5"){ const y=date.getUTCFullYear()+(date.getUTCMonth()>=7?1:0); review=new Date(Date.UTC(y,5,30)); } }
+        const impact=String(g(r,"Impact rating (3)")||"").trim();
+        list.push({subj:fixS(g(r,"Subject")), date, code, main:main?String(main).trim():"", sub:sub?String(sub).trim():"", custom:cus?String(cus).trim():"",
+          name:String(sub||cus||main).trim(), cat:code?(shortOf[code]||code):"Custom", len:ts, review, status:ivStatus(review,impact,ts),
+          staff:g(r,"Staff")||"", impact, tier2:/^[34]/.test(impact), notes:g(r,"Notes")||""}); n++; });
+    } else all.slice(hi+1).forEach(r=>{ if(!r) return; const name=g(r,"Intervention"); if(!name) return;
+      const subj=fixS(g(r,"Subject")), date=xlDate(g(r,"Date")), len=String(g(r,"Length")||"").trim();
+      const d=days[len], review = date&&d ? new Date(+date+d*864e5) : null, impact=String(g(r,"Impact / review")||"").trim();
+      list.push({subj, date, code:"", name:String(name).trim(), cat:cat[String(name).trim()]||"Other",
+        len, review, status:ivStatus(review,impact), staff:g(r,"Staff")||"", impact, tier2:/^(none|low)$/i.test(impact), notes:g(r,"Notes")||""}); n++; });
+    list.sort((a,b)=>(b.date||9e15)-(a.date||9e15));
+  }
+  // Pupil Support (leave early, toilet pass), ASN and Conflicts tabs
+  const tok = s => String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z' -]/g," ").split(/[\s,]+/).filter(Boolean).sort().join(" ");
+  const pick={}, byName={}, byNameReg={}, regDigits={};
+  into.sup=into.sup||{}; into.asn=into.asn||{}; into.conf=into.conf||[];
+  if(X.names.includes("Pupil Support")){
+    (await X.rows("Pupil Support",6)).forEach(r=>{ if(!r||!r[2]||!r[0]) return; const scn=String(r[2]).trim();
+      const reg=String(r[1]||"").trim().toUpperCase();
+      pick[`${String(r[0]).trim()} (${String(r[1]||"").trim()})`]=scn; byName[tok(r[0])]=byName[tok(r[0])]===undefined?scn:null; byNameReg[tok(r[0])+"|"+reg]=scn;
+      if(reg) regDigits[reg[0]]=(regDigits[reg[0]]||0)+1;
+      // columns: D minutes, E reason, F start, G duration, H until | I toilet pass, J note, K start, L duration, M until
+      const span=(start,dur)=>{ dur=String(dur||"").trim(); if(!dur) return {}; if(/^ongoing/i.test(dur)) return {dur:"Ongoing",ongoing:true};
+        const w=parseInt(dur,10), s0=xlDate(start); if(!w) return {dur}; return {dur, until: s0? new Date(+s0+w*7*864e5) : null, nostart:!s0}; };
+      const early=+r[3]||0, toilet=String(r[8]||"").trim().toLowerCase()==="yes";
+      if(early||toilet) into.sup[scn]={early, earlyNote:r[4]||"", earlySpan: early?span(r[5],r[6]):{},
+                                        toilet, toiletNote:r[9]||"", toiletSpan: toilet?span(r[10],r[11]):{}}; });
+  }
+  if(X.names.includes("ASN")){
+    // Same layout as the ALL tab of the ASN file: A name ("Surname Forename"), B reg class, C.. columns; row 4 = show Y/N, row 5 = headings
+    const all=await X.rows("ASN",1), flags=all[3]||[], heads=(all[4]||[]).map(h=>String(h||"").replace(/\s+/g," ").trim());
+    const yearDigit=Object.entries(regDigits).sort((a,b)=>b[1]-a[1])[0]?.[0];
+    const NEED_FROM=10, NEED_TO=20;      // Learning Disability … More Able = needs, shown as tags
+    const short={"Reading Age":"Reading age","Staged Int":"Staged int","Check-in Person":"Check-in"};
+    all.slice(5).forEach(r=>{ if(!r) return; const reg=String(r[1]||"").trim().toUpperCase();
+      if(!/^\d[A-Z]+\d$/.test(reg)) return;                       // key lists / heading rows
+      // match by name within this year group (the ASN file can still hold last session's register class); reg only breaks ties
+      const scn=byNameReg[tok(r[0])+"|"+reg] || byName[tok(r[0])];
+      if(!scn) return;                                              // another year group, or a name that doesn't match
+      const items=[];
+      for(let c=2;c<r.length;c++){ const v=r[c]==null?"":String(r[c]).trim(); if(!v) continue;
+        if(String(flags[c]||"").trim().toUpperCase()!=="Y") continue;
+        const h=heads[c]||"";
+        if(c>=NEED_FROM&&c<=NEED_TO) items.push({need:v, cat:h});
+        else if(h==="Misc") items.push({note:v, cat:h});
+        else items.push({need:(short[h]||h)+": "+v, cat:h, info:true}); }
+      if(!items.length) return;
+      (into.asn[scn]=into.asn[scn]||[]).push(...items); });
+  }
+  if(X.names.includes("Conflicts")){
+    // up to 4 pupils per row (Pupil 1–4, then Note); older books had 2 (Pupil, Keep apart from, Note)
+    const cr=await X.rows("Conflicts",5), multi=/^Pupil 3/i.test(String((cr[0]||[])[2]||"")), cols=multi?[0,1,2,3]:[0,1];
+    cr.slice(1).forEach(r=>{ if(!r) return; const ids=[...new Set(cols.map(i=>r[i]?pick[String(r[i]).trim()]:null).filter(Boolean))];
+      if(ids.length>=2) into.conf.push({ids,note:r[multi?4:2]||""}); });
+  }
+  into.n+=n; into.pupils+=pupils; return into;
+}
+function ivStatus(review, impact, ts){ const done = impact && impact!=="Too early to tell";
+  if(done) return /^[34]/.test(impact)? "Low/No impact – Tier 2?" : "Reviewed";
+  if(!review) return ts&&ts.charAt(0)==="3"? "Needs review date" : ""; const t=today0();
+  return review<=t ? "Review overdue" : (review-t)<=7*864e5 ? "Review soon" : "Active"; }
+const ST_CLS={"Review overdue":"bad","Review soon":"am","Active":"ok","Reviewed":""};
+const PILL_CLS={"Review overdue":"due","Review soon":"soon"};
+const stCls = s => /overdue|Tier 2/.test(s)?"bad": /soon|Needs/.test(s)?"am": s==="Reviewed"?"ok":"";
+const intFor = (scn, subj, since) => { if(!INT||!INT.by[scn]) return [];
+  const s=subj?(INT_SUBJ[subj]||subj):null; return INT.by[scn].filter(e=>(!s||e.subj===s)&&(!since||!e.date||e.date>=since)); };
+const homeFor = scn => intFor(scn,null,new Date(today0()-28*864e5)).filter(isHome);
+const impCls = s => /^1|^high|^improved/i.test(s)?"ok": /^2|^medium/i.test(s)?"ok": /^3|^low|^some/i.test(s)?"am": /^4|^none|^no |^got/i.test(s)?"bad":"";
+const tsShort = s => String(s||"").replace(/^\d\.\s*/,"");
+
+// ---------- load tracker workbook ----------
+async function loadWorkbook(X){
+  const map={...DEFAULT_MAP};
+  if(X.names.includes("Lists")) (await X.rows("Lists",2)).forEach(r=>{ if(r&&r[24]&&r[25]) map[String(r[24]).trim()]=String(r[25]).trim(); });
+  const exp={};
+  if(X.names.includes("Expectations")) (await X.rows("Expectations",1)).forEach(r=>{
+    if(r&&r[0]&&BANDOF[r[1]]) exp[r[0]+"|"+BANDOF[r[1]]]=[...Array(POINTS.length)].map((_,i)=>{const p=parseLevel(r[2+i]);return p?p.score:null;}); });
+  if(X.names.includes("Pathway Matrix")){
+    const mrows=await X.rows("Pathway Matrix",1);   // rows 5-10: 4th then 3rd, S1..S3; columns C..F = Start, Oct, Feb, June
+    const code=(ri,ci)=>{ const r=mrows[ri-1]; return r? parseLevel(r[ci]) : null; };
+    const colOf=[];
+    for(let i=0;i<POINTS.length;i++){ let v=null; const nm="Import "+POINTS[i];
+      if(X.names.includes(nm)) v=(await X.cells(nm,["T1"])).T1;
+      let mon=null; if(typeof v==="number") mon=new Date(Math.round((v-25569)*864e5)).getUTCMonth()+1;
+      else if(v){ const k=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(String(v).trim().slice(0,3).toLowerCase()); if(k>=0) mon=k+1; }
+      colOf.push(mon? [3,3,3,4,4,4,4,1,1,2,2,2][mon-1] : (i%2===0?2:3)); }
+    const mexp=b=>[...Array(POINTS.length)].map((_,i)=>{ const yi=Math.floor(i/2), c=colOf[i]+1;   // column index C=2
+      const four=code(5+yi,c), three=code(8+yi,c);
+      if(b===HI) return four&&four.score; if(b===MID) return three&&three.score; return three&&three.score!=null? three.score-1 : null; });
+    const subs=new Set(Object.keys(exp).map(k=>k.split("|")[0]));
+    subs.forEach(sb=>[HI,MID,LO].forEach(b=>{ const k=sb+"|"+b, m=mexp(b);
+      exp[k]=(exp[k]||[]).length? exp[k].map((x,i)=>x==null?m[i]:x) : m; }));
+  }
+  const bands={}, roster=new Set();
+  for(const nm of X.names.filter(n=>/^\d+$/.test(n))){ const c=await X.cells(nm,["B3","N2"]);
+    if(c.B3) roster.add(String(c.B3).trim()); if(c.B3&&c.N2) bands[String(c.B3).trim()]=String(c.N2).trim(); }
+  const pts=[];
+  for(let i=0;i<POINTS.length;i++){ const nm="Import "+POINTS[i]; if(!X.names.includes(nm)) continue;
+    const rows=(await X.rows(nm,5)).filter(Boolean); if(rows.length<2) continue;
+    const H={}; (rows[0]||[]).forEach((h,j)=>{ if(h!=null) H[String(h).trim()]=j; }); if(H["SCN"]===undefined) continue;
+    const dc=(await X.cells(nm,["T1"])).T1;
+    const date = dc==null||dc==="" ? "" : typeof dc==="number" ? new Date(Math.round((dc-25569)*864e5)).toLocaleDateString("en-GB",{timeZone:"UTC",month:"short",year:"numeric"}) : String(dc).trim();
+    pts.push({name:POINTS[i],idx:i+1,date,H,rows:rows.slice(1).map(r=>{const a=[];for(let j=0;j<50;j++)a[j]=r[j]??null;return a;})}); }
+  return build(pts,map,exp,bands,roster);
+}
+
+function build(pts, map, exp, bands, roster){
+  const pupils = {}, entries = {};
+  pts.forEach(pt=>{
+    const H = pt.H, g = (r,k)=> H[k]===undefined?null:r[H[k]];
+    pt.rows.forEach(r=>{
+      const scn = g(r,"SCN"); if(!scn) return;
+      const id = String(scn).trim();
+      if(roster && roster.size && !roster.has(id)) return;
+      const p = pupils[id] || (pupils[id] = {scn:id});
+      p.name = [g(r,"Known As"),g(r,"Surname")].filter(Boolean).join(" ") || p.name || id;
+      p.reg = g(r,"Register Class") || p.reg; p.sex = g(r,"Sex") || p.sex;
+      p.simd = num(g(r,"SIMD")) ?? p.simd; p.ce = g(r,"LAC") ? true : (p.ce||false);
+      p.asn = yes(g(r,"ASN")); p.eal = yes(g(r,"English As Additional Language")); p.fsm = yes(g(r,"FSM"));
+      const att = num(g(r,"Attendance (%)")); if(att!==null){ p.att = att; }
+      p.band = BANDOF[bands[id]] || MID;
+      if(g(r,"Organiser/Subject Type")==="Area") return;
+      const nm = g(r,"Organiser/Subject Name"); if(!nm) return;
+      const cls = g(r,"Class") ? String(g(r,"Class")) : "";
+      const subj = map[nm+"|"+cls.slice(0,4)] || map[nm]; if(!subj) return;
+      const key = id+"|"+subj;
+      const e = entries[key] || (entries[key] = {});
+      if(e[pt.idx]) return;
+      const lv = parseLevel(g(r,"Achievement Level and Progress"));
+      e[pt.idx] = {lv, cls, teacher: g(r,"Teacher")||"", E:num(g(r,"Effort")), B:num(g(r,"Behaviour")), Hw:num(g(r,"Homework")),
+                   tgt:g(r,"Individual Targets")||"", path:String(g(r,"Pathway")||"").replace("Level ","L")};
+    });
+  });
+  // Some exports have no Teacher column: borrow the teacher from the same class code at another point
+  const clsT = {};
+  for(const k in entries) for(const i in entries[k]){ const e=entries[k][i]; if(e.cls && e.teacher){ const c=clsT[e.cls]; if(!c || +i>c.i) clsT[e.cls]={t:e.teacher,i:+i}; } }
+  for(const k in entries) for(const i in entries[k]){ const e=entries[k][i];
+    if(!e.teacher){ if(e.cls && clsT[e.cls]) e.teacher=clsT[e.cls].t; else if(e.cls) e.teacher=NOT_LISTED; } }
+  return {pts:pts.map(p=>({name:p.name,idx:p.idx,date:p.date||""})), pupils, entries, exp};
+}
+const NOT_LISTED="(No teacher listed)";
+
+// ---------- helpers ----------
+function entry(scn,subj,pi){ const e=D.entries[scn+"|"+subj]; return e?e[pi]:null; }
+function prevScore(scn,subj,pi){ const e=D.entries[scn+"|"+subj]; if(!e) return null;
+  for(let i=pi-1;i>=1;i--){ if(e[i] && e[i].lv && e[i].lv.score!=null) return e[i].lv.score; } return null; }
+function expScore(subj,band,pi){ const a=D.exp[subj+"|"+band]; return a? a[pi-1] : null; }
+// Pathway from the matrix: at/above the 4th Level Pathway = L4 (on track for N5), at/above 3rd = L3, below = L2 (Low)
+function mPath(subj,pi,score){ const e4=expScore(subj,HI,pi), e3=expScore(subj,MID,pi);
+  if(score==null||e3==null) return ""; return (e4!=null&&score>=e4)?"L4":score>=e3?"L3":"L2"; }
+const PATH_BAND={L4:HI,L3:MID,L2:LO};
+const NOT_N5=new Set(["Listening & Talking","Reading","Writing","Numeracy"]);   // part of English / Maths – not National 5 subjects
+const isN5 = r => r.path==="L4" && !NOT_N5.has(S.subj);
+function vsExp(scn,subj,pi){ const en=entry(scn,subj,pi); if(!en||!en.lv||en.lv.score==null) return null;
+  const pth=mPath(subj,pi,en.lv.score); if(!pth) return null;
+  const x=expScore(subj,PATH_BAND[pth],pi); return x==null?null:en.lv.score-x; }
+function belowMiddle(scn,subj,pi){ const en=entry(scn,subj,pi); if(!en||!en.lv||en.lv.score==null) return false;
+  const x=expScore(subj,MID,pi); return x!=null && en.lv.score<x; }
+const lowLit = (scn,pi)=> belowMiddle(scn,"Reading",pi)||belowMiddle(scn,"Writing",pi);
+const lowNum = (scn,pi)=> belowMiddle(scn,"Numeracy",pi);
+const tgtShort = t => !t?"": /^m/i.test(t)?"Meeting": /^p/i.test(t)?"Partial": /^n/i.test(t)?"Not yet":t;
+const attCls = a => a==null?"": a<80?"bad": a<90?"am":"ok";
+const vsCls = v => v==null?"": v>=0?"ok": v===-1?"am":"bad";
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- selectors ----------
+function rowsAtD(data,pi){ const out=[]; for(const k in data.entries){ const e=data.entries[k][pi]; if(e){ const [scn,subj]=k.split("|"); out.push({scn,subj,...e}); } } return out; }
+function rowsAt(pi){ return rowsAtD(D,pi); }   // all subject entries at point pi (current book)
+const latestOf = data => data.pts[data.pts.length-1].idx;
+const bookTag = l => (String(l).match(/^S\d/)||[l])[0];
+const CLS = () => S.all && S.cls.includes("|") ? S.cls.slice(S.cls.indexOf("|")+1) : S.cls;   // class code without the year-group prefix
+function fillPoints(){ fill(document.getElementById("point"), D.pts.map((p,i)=>[String(p.idx), p.name+(p.date?" · "+p.date:"")+(i===D.pts.length-1?" (latest)":"")]).reverse(), String(S.point)); }
+function refreshSelectors(){
+  // In "All year groups" each book is read at its own tracking point; classes are kept per book (value "book|class").
+  const books = S.all ? BOOKS.map((b,i)=>({i,data:b.data,pi:S.ptOf[i]??latestOf(b.data),tag:bookTag(b.label)})) : [{i:-1,data:D,pi:S.point,tag:""}];
+  const keyOf=(b,c)=> S.all? b.i+"|"+c : c, labelOf=(b,c,extra)=> (S.all? b.tag+" · ":"")+c+(extra?" – "+extra:"");
+  const tWrap=document.getElementById("teacherWrap"), tSel=document.getElementById("teacher"), cSel=document.getElementById("cls");
+  tWrap.style.display = S.mode==="teacher"?"":"none";
+  const tlist=r=>String(r.teacher||"").split(/\s*[,;\/&]\s*/).filter(Boolean);
+  const allRows=books.flatMap(b=>rowsAtD(b.data,b.pi).map(r=>({...r,_b:b})));
+  const opts=[];
+  if(S.mode==="teacher"||S.mode==="class"){
+    if(S.mode==="teacher"){
+      const teachers=[...new Set(allRows.flatMap(tlist))].sort((a,b)=>(a===NOT_LISTED)-(b===NOT_LISTED)||a.split(" ").pop().localeCompare(b.split(" ").pop())||a.localeCompare(b));
+      fill(tSel, teachers.map(t=>[t,t]), S.teacher); S.teacher=tSel.value;
+    }
+    const cl={}; allRows.filter(r=>r.cls && (S.mode!=="teacher"||tlist(r).includes(S.teacher))).forEach(r=>{ const k=keyOf(r._b,r.cls); (cl[k]=cl[k]||{b:r._b,c:r.cls,s:new Set()}).s.add(r.subj); });
+    Object.values(cl).sort((x,y)=>(x.b.i-y.b.i)||x.c.localeCompare(y.c)).forEach(x=>opts.push([keyOf(x.b,x.c), labelOf(x.b,x.c,[...x.s].sort().join(", "))]));
+  } else {
+    books.forEach(b=>[...new Set(Object.values(b.data.pupils).map(p=>p.reg).filter(Boolean))].sort().forEach(r=>opts.push([keyOf(b,r), labelOf(b,r)])));
+  }
+  fill(cSel, opts, S.cls); S.cls=cSel.value;
+  if(S.all && S.cls){ const bi=+S.cls.split("|")[0];
+    if(S.bi!==bi||D!==BOOKS[bi].data){ S.bi=bi; D=BOOKS[bi].data; S.point=S.ptOf[bi]??latestOf(D); fillPoints(); } }
+  const rows=rowsAt(S.point), C=CLS();
+  // subjects for this class
+  let subs;
+  if(S.mode==="reg") subs=[...new Set(rows.filter(r=>D.pupils[r.scn].reg===C).map(r=>r.subj))];
+  else subs=[...new Set(rows.filter(r=>r.cls===C && (S.mode!=="teacher"||tlist(r).includes(S.teacher))).map(r=>r.subj))];
+  const order=["English","Listening & Talking","Reading","Writing","Maths","Numeracy"];
+  subs.sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b);});
+  if(!subs.includes(S.subj)) S.subj=subs[0]||"";
+  document.getElementById("subjTabs").innerHTML = subs.map(s=>`<span class="tab ${s===S.subj?"on":""}" data-s="${esc(s)}">${esc(s)}</span>`).join("");
+}
+function fill(sel, opts, cur){ sel.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  if(opts.some(o=>o[0]===cur)) sel.value=cur; }
+
+function classPupils(){
+  const pi=S.point;
+  let ids;
+  if(S.mode==="reg") ids=Object.values(D.pupils).filter(p=>p.reg===CLS()).map(p=>p.scn);
+  else ids=[...new Set(rowsAt(pi).filter(r=>r.cls===CLS() && r.subj===S.subj).map(r=>r.scn))];
+  return ids.map(scn=>{
+    const p=D.pupils[scn], en=entry(scn,S.subj,pi)||{};
+    const sc=en.lv?en.lv.score:null, pv=prevScore(scn,S.subj,pi);
+    return {scn, p, name:p.name, reg:p.reg||"", lv:en.lv, score:sc, trend: (sc!=null&&pv!=null)?sc-pv:null,
+      vs:vsExp(scn,S.subj,pi), E:en.E??null, B:en.B??null, H:en.Hw??null, tgt:tgtShort(en.tgt), path:mPath(S.subj,pi,en.lv?en.lv.score:null), spath:en.path||"",
+      att:p.att??null, band:p.band, lit:lowLit(scn,pi), numr:lowNum(scn,pi),
+      ebh:[en.E,en.B,en.Hw].some(x=>x>=3), ivs:intFor(scn,S.subj,sessionStart()), ivAll:intFor(scn,null,sessionStart()), home:homeFor(scn),
+      ivElse:intFor(scn,null,sessionStart()).filter(x=>x.subj!==(INT_SUBJ[S.subj]||S.subj))};
+  });
+}
+const FILTERS = [
+  ["below","Below expectation",r=>r.vs!=null&&r.vs<0],["onabove","On track or above",r=>r.vs!=null&&r.vs>=0],
+  ["n5","On track for N5 (L4)",r=>isN5(r)],["pmm","Pathway differs from SEEMiS",r=>r.spath&&r.path&&r.spath!==r.path],
+  ["nolevel","No level yet",r=>r.lv&&r.lv.score==null],["lit","Low literacy",r=>r.lit],["num","Low numeracy",r=>r.numr],
+  ["ebh","E/B/H concern",r=>r.ebh],["att90","Attendance < 90%",r=>r.att!=null&&r.att<90],["att80","Attendance < 80%",r=>r.att!=null&&r.att<80],
+  ["fsm","FSM",r=>r.p.fsm],["ce","CE",r=>r.p.ce],["asn","ASN",r=>r.p.asn],["eal","EAL",r=>r.p.eal],["simd","SIMD 1–2",r=>r.p.simd!=null&&r.p.simd<=2],
+  ["hi","4th Level Pathway",r=>r.band===HI],["mid","3rd Level Pathway",r=>r.band===MID],["lo","Low",r=>r.band===LO],
+  ["rev","Review overdue",r=>r.ivAll.some(x=>x.status==="Review overdue"),true],
+  ["tier2","Low/No impact (Tier 2?)",r=>r.ivAll.some(x=>x.tier2),true],
+  ["int","Intervention in this subject",r=>r.ivs.length>0,true],["intelse","Whole-school intervention",r=>r.ivElse.length>0,true],["home","Contact home (4 wks)",r=>r.home.length>0,true]];
+const activeFilters = () => FILTERS.filter(f=>!f[3]||INT);
+
+// ---------- render ----------
+function render(){
+  document.getElementById("repBtn").style.display = INT? "" : "none";
+  refreshSelectors();
+  const all=classPupils();
+  // chips with counts
+  document.getElementById("chips").innerHTML = activeFilters().map(([k,t,f])=>`<span class="chip ${S.filters.has(k)?"on":""}" data-k="${k}">${t}<span class="n">${all.filter(f).length}</span></span>`).join("");
+  let rows=all.filter(r=>[...S.filters].every(k=>FILTERS.find(x=>x[0]===k)[2](r)));
+  if(S.search) rows=rows.filter(r=>r.name.toLowerCase().includes(S.search.toLowerCase()));
+  const {k,dir}=S.sort;
+  rows.sort((a,b)=>{ let x=a[k],y=b[k]; if(k==="lv"){x=a.score;y=b.score;}
+    if(x==null&&y==null) return a.name.localeCompare(b.name); if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==="string"? x.localeCompare(y): x-y)*dir; });
+  tiles(all); concernTiles(all); infoTiles(all);
+  const cols=[["name","Pupil"],["reg","Reg"],["lv","Level"],["trend","Trend"],["vs","vs Exp"],["E","E"],["B","B"],["H","H"],["tgt","Target"],["path","Path"],["att","Attend."],["band","Band"],["flags","Flags"]];
+  const arrow=t=>t==null?"":t>=2?"⬆":t===1?"↗":t===0?"➡":t===-1?"↘":"⬇";
+  const html=[`<thead><tr>${cols.map(([c,t])=>`<th data-k="${c}">${t}${S.sort.k===c?(S.sort.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>`];
+  rows.forEach(r=>{
+    const fl=[r.p.fsm&&"FSM",r.p.ce&&"CE",r.p.asn&&"ASN",r.p.eal&&"EAL",r.p.simd!=null&&r.p.simd<=2&&"SIMD1-2"].filter(Boolean).map(x=>`<span class="flag">${x}</span>`).join("")
+      + (r.lit?`<span class="flag lit">LIT</span>`:"") + (r.numr?`<span class="flag lit">NUM</span>`:"")
+      + (r.ivs.length?`<span class="flag int" title="${esc(r.ivs.map(x=>x.name).join(", "))}">INT ${r.ivs.length}</span>`:"") + (r.ivAll.some(x=>x.status==="Review overdue")?`<span class="flag lit" title="An intervention is past its review date">REVIEW</span>`:"") + (r.ivAll.some(x=>x.tier2)?`<span class="flag lit" title="${esc(r.ivAll.filter(x=>x.tier2).map(x=>x.name+" ("+x.subj+"): "+x.impact).join("; "))}">TIER 2?</span>`:"") + (r.home.length?`<span class="flag hw" title="${esc(r.home.map(x=>x.name).join(", "))}">HOME ${r.home.length}</span>`:"");
+    const lv=r.lv?`<span class="lv ${r.lv.score==null?"lv0":""}">${esc(r.lv.code)}</span>`:"";
+    html.push(`<tr><td><span class="name" data-scn="${r.scn}">${esc(r.name)}</span></td><td>${esc(r.reg)}</td><td>${lv}</td><td>${arrow(r.trend)}</td>
+      <td class="${vsCls(r.vs)}">${r.vs==null?"":(r.vs>0?"+":"")+r.vs}</td>
+      ${["E","B","H"].map(x=>`<td class="${r[x]?"e"+r[x]:""}">${r[x]??""}</td>`).join("")}
+      <td class="${r.tgt==="Meeting"?"ok":r.tgt==="Partial"?"am":r.tgt==="Not yet"?"bad":""}">${esc(r.tgt)}</td><td class="${r.spath&&r.path&&r.spath!==r.path?"mm":isN5(r)?"n5":""}" title="${r.spath?"SEEMiS: "+esc(r.spath):"No pathway in SEEMiS"}">${esc(r.path)}</td>
+      <td class="${attCls(r.att)}">${r.att==null?"":Math.round(r.att)+"%"}</td><td title="${esc(r.band)}">${esc(BAND_SHORT[r.band]||r.band)}</td><td style="text-align:left">${fl}</td></tr>`);
+  });
+  html.push("</tbody>");
+  document.getElementById("tbl").innerHTML = rows.length? html.join("") : `<tr><td class="empty">No pupils match these filters.</td></tr>`;
+}
+function tiles(all){
+  const n=all.length, att=all.filter(r=>r.att!=null);
+  const avg=att.length? att.reduce((s,r)=>s+r.att,0)/att.length : null;
+  const byAtt=[...att].sort((a,b)=>a.att-b.att);
+  const low=byAtt.slice(0,4), high=byAtt.slice(-3).reverse();
+  const withVs=all.filter(r=>r.vs!=null), above=withVs.filter(r=>r.vs>0).length, on=withVs.filter(r=>r.vs===0).length, below=withVs.filter(r=>r.vs<0).length;
+  const nolev=all.filter(r=>r.lv&&r.lv.score==null).length;
+  const pct=x=>withVs.length? (100*x/withVs.length):0;
+  const cnt=f=>all.filter(f).length;
+  const li=(r)=>`<li><span>${esc(r.name)}</span><b class="${attCls(r.att)}" style="padding:0 4px;border-radius:3px">${Math.round(r.att)}%</b></li>`;
+  document.getElementById("tiles").innerHTML = `
+   <div class="tile"><h3>${esc(S.subj||"Class")} · ${esc(pointName())}</h3>
+     <div style="display:flex;gap:18px;align-items:baseline"><div><div class="big">${n}</div><div class="small">pupils</div></div>
+       <div><div class="big ${avg==null?"":attCls(avg)}" style="padding:0 4px;border-radius:4px">${avg==null?"–":avg.toFixed(1)+"%"}</div><div class="small">attendance</div></div></div>
+     <div class="small">${cnt(r=>r.att!=null&&r.att<80)} under 80% · ${cnt(r=>r.att!=null&&r.att>=80&&r.att<90)} at 80–90%${S.mode==="reg"?" · "+esc(CLS()):""}${S.all&&S.bi!=null&&BOOKS[S.bi]?" · "+esc(BOOKS[S.bi].label):""}</div></div>
+   <div class="tile"><h3>Lowest attendance</h3><ul class="list">${low.map(li).join("")||"<li>–</li>"}</ul></div>
+   <div class="tile"><h3>Highest attendance</h3><ul class="list">${high.map(li).join("")||"<li>–</li>"}</ul></div>
+   <div class="tile"><h3>Against expectation</h3>
+     <div class="bar"><span style="width:${pct(above)}%;background:#63be7b"></span><span style="width:${pct(on)}%;background:#c6efce"></span><span style="width:${pct(below)}%;background:#f8696b"></span></div>
+     <div class="small">${above} above · ${on} on · ${below} below${nolev?` · ${nolev} no level yet`:""}</div></div>
+   <div class="tile"><h3>Flags</h3><div class="small" style="line-height:1.7">
+     FSM <b>${cnt(r=>r.p.fsm)}</b> · CE <b>${cnt(r=>r.p.ce)}</b> · ASN <b>${cnt(r=>r.p.asn)}</b> · EAL <b>${cnt(r=>r.p.eal)}</b><br>
+     SIMD 1–2 <b>${cnt(r=>r.p.simd!=null&&r.p.simd<=2)}</b><br>
+     Low literacy <b style="color:var(--red)">${cnt(r=>r.lit)}</b> · Low numeracy <b style="color:var(--red)">${cnt(r=>r.numr)}</b><br>
+     E/B/H concern <b>${cnt(r=>r.ebh)}</b><br>
+     On track for N5 <b style="color:#2e6b22">${NOT_N5.has(S.subj)?"–":cnt(isN5)}</b> · Pathway ≠ SEEMiS <b style="color:#833c0b">${cnt(r=>r.spath&&r.path&&r.spath!==r.path)}</b></div></div>`;
+}
+// ---- ASN: categories (colour) and need groups ----
+const ASN_CAT_COL={"Learning Disability":"learn","Curricular Diff":"learn","Specific Learning difficulty":"learn","Moderate Learning Difficulty":"learn",
+  "Physical Medical":"med","VI/HI":"sens","Communication":"comm","Autism":"comm","More Able":"other","Mental Health":"other"};
+const NEED_RULES=[[/asd|autis|asperg|\bpda\b/i,"Autism","comm"],[/adhd|\badd\b/i,"ADHD","other"],[/dyslex/i,"Dyslexia","learn"],[/dyscalc/i,"Dyscalculia","learn"],
+  [/dyspra|\bdcd\b/i,"Dyspraxia / DCD","learn"],[/dysgraph/i,"Dysgraphia","learn"],[/^\s*vi\b|visual/i,"Visual impairment","sens"],[/^\s*hi\b|hearing/i,"Hearing impairment","sens"],
+  [/\beal\b/i,"EAL","comm"],[/\bmld\b/i,"Moderate learning difficulty","learn"],[/literacy|numeracy/i,"Literacy / numeracy difficulty","learn"]];
+function needInfo(x){ for(const [re,g,c] of NEED_RULES) if(re.test(x.need)) return {group:g, cat:c, detail: x.need.replace(new RegExp(re.source+"\\w*","i"),"").replace(/^[\s\-–:&\/]+|[\s\-–:&\/]+$/g,"")};
+  return {group:x.need.trim().replace(/\s+/g," "), cat:ASN_CAT_COL[x.cat]||"other", detail:""}; }
+const CAT_NAMES={learn:"Learning",sens:"Sensory",comm:"Autism & communication",med:"Physical / medical",other:"Other"};
+function asnGroups(all){
+  const wrap=document.getElementById("asnGroupsWrap"), G={};
+  all.forEach(r=>(INT.asn[r.scn]||[]).filter(x=>x.need&&!x.info).forEach(x=>{ const n=needInfo(x);
+    const g=G[n.group.toLowerCase()]||(G[n.group.toLowerCase()]={name:n.group,cat:n.cat,p:new Map()}); if(!g.p.has(r.scn)) g.p.set(r.scn,{r,d:[]});
+    if(n.detail) g.p.get(r.scn).d.push(n.detail); }));
+  const gs=Object.values(G).sort((a,b)=>b.p.size-a.p.size||a.name.localeCompare(b.name));
+  wrap.style.display=gs.length?"":"none";
+  document.getElementById("asnKey").innerHTML=Object.entries(CAT_NAMES).map(([k,v])=>`<span class="c-${k}"><span class="dot"></span>${v}</span>`).join("");
+  document.getElementById("asnGroups").innerHTML=gs.map(g=>`<div class="grp c-${g.cat}"><h4>${esc(g.name)} · ${g.p.size}</h4><ul>${
+    [...g.p.values()].sort((a,b)=>a.r.name.localeCompare(b.r.name)).map(({r,d})=>`<li><span class="name" data-scn="${r.scn}">${esc(r.name)}</span>${d.length?` <span class="small">${esc(d.join(", "))}</span>`:""}</li>`).join("")}</ul></div>`).join("");
+}
+function asnCards(all){
+  const wrap=document.getElementById("asnCardsWrap");
+  if(!INT){ wrap.style.display="none"; return; }
+  // a card for anyone with a need, a "what helps" note or a reading age (not staged level alone)
+  const P=all.filter(r=>(INT.asn[r.scn]||[]).some(x=>(x.need&&!x.info)||x.note||x.cat==="Reading Age"||x.cat==="Check-in Person")).sort((a,b)=>a.name.localeCompare(b.name));
+  wrap.style.display=P.length?"":"none";
+  document.getElementById("asnCards").innerHTML=P.map(r=>{ const a=INT.asn[r.scn], needs=a.filter(x=>x.need&&!x.info).map(x=>({x,n:needInfo(x)}));
+    const info=Object.fromEntries(a.filter(x=>x.info).map(x=>[x.cat,x.need.replace(/^[^:]*:\s*/,"")]));
+    const main=needs[0]?needs[0].n.cat:"other";
+    const sub=[info["Reading Age"]?"Reading age "+esc(info["Reading Age"]):"", info["Check-in Person"]?"Check-in: "+esc(info["Check-in Person"]):""].filter(Boolean).join(" · ");
+    const helps=a.filter(x=>x.note).map(x=>esc(x.note)).join(" · ");
+    return `<div class="card c-${main}"><div class="top"><span class="name" data-scn="${r.scn}">${esc(r.name)}</span>${info["Staged Int"]?`<span class="badge">Staged ${esc(info["Staged Int"])}</span>`:""}</div>
+      ${needs.map(({x,n})=>`<span class="ntag c-${n.cat}" title="${esc(x.cat)}">${esc(x.need)}</span>`).join("")}
+      ${sub?`<div class="small">${sub}</div>`:""}${helps?`<div class="helps">💡 ${helps}</div>`:""}</div>`; }).join("");
+}
+// in-date (green) / run out (red) label for a leave-early or toilet-pass permission
+function spanTag(sp){ if(!sp||!sp.dur) return "";
+  if(sp.ongoing) return `<b class="pill" style="background:#c6efce;color:#375623">Ongoing</b>`;
+  if(!sp.until) return `<b class="pill" style="background:#ffeb9c">${esc(sp.dur)} · no start date</b>`;
+  const ok=sp.until>=today0();
+  return `<b class="pill" style="background:${ok?"#c6efce":"#ffc7ce"};color:${ok?"#375623":"#9c0006"}" title="${esc(sp.dur)}">${ok?"until":"ended"} ${fmtD(sp.until)}</b>`; }
+function infoTiles(all){
+  const wrap=document.getElementById("infoWrap");
+  asnCards(all);
+  if(!INT){ wrap.style.display="none"; document.getElementById("asnGroupsWrap").style.display="none"; return; } wrap.style.display=""; asnGroups(all);
+  const nm=r=>`<span class="name" data-scn="${r.scn}">${esc(r.name)}</span>`, by=a=>a.sort((x,y)=>x.name.localeCompare(y.name));
+  const A=by(all.filter(r=>(INT.asn[r.scn]||[]).length)), L=all.filter(r=>INT.sup[r.scn]&&INT.sup[r.scn].early).sort((a,b)=>INT.sup[b.scn].early-INT.sup[a.scn].early||a.name.localeCompare(b.name));
+  const T=by(all.filter(r=>INT.sup[r.scn]&&INT.sup[r.scn].toilet));
+  const inCls=new Set(all.map(r=>r.scn)), nameOf=Object.fromEntries(all.map(r=>[r.scn,r]));
+  const C=INT.conf.map(c=>({...c,here:c.ids.filter(id=>inCls.has(id))})).filter(c=>c.here.length>=2);
+  const box=(title,n,body,empty)=>`<div class="tile"><h3>${title} · ${n}</h3><ul class="list scroll">${body||`<li class="small">${empty}</li>`}</ul></div>`;
+  document.getElementById("tiles3").innerHTML =
+    box("Leave early", L.length, L.map(r=>{ const s=INT.sup[r.scn]; return `<li>${nm(r)}<span><b class="pill" style="background:#ddebf7">${s.early} min</b></span></li><li class="small" style="margin-top:-4px;display:flex;justify-content:space-between;gap:6px"><span>${esc(s.earlyNote||"")}</span>${spanTag(s.earlySpan)}</li>`; }).join(""), "None")
+  + box("Toilet pass", T.length, T.map(r=>{ const s=INT.sup[r.scn]; return `<li>${nm(r)}${spanTag(s.toiletSpan)}</li>${s.toiletNote?`<li class="small" style="margin-top:-4px">${esc(s.toiletNote)}</li>`:""}`; }).join(""), "None")
+  + box("Keep apart", C.length, C.map(c=>`<li style="display:block">${c.here.map(id=>nm(nameOf[id])).join(' <b style="color:var(--red)">↔</b> ')}${c.note?`<div class="small">${esc(c.note)}</div>`:""}</li>`).join(""), "No conflicts in this class");
+}
+function concernTiles(all){
+  const below=all.filter(r=>r.vs!=null&&r.vs<0).sort((a,b)=>a.vs-b.vs||a.name.localeCompare(b.name));
+  const nm=r=>`<span class="name" data-scn="${r.scn}">${esc(r.name)}</span>`;
+  const belowLi=r=>`<li>${nm(r)}<span><span class="small">${esc(r.lv?r.lv.code:"")}</span> <b class="pill ${vsCls(r.vs)}">${r.vs}</b></span></li>`;
+  const ebhTile=(k,title)=>{ const L=all.filter(r=>r[k]!=null&&r[k]>=3).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name));
+    return `<div class="tile" style="border-left-color:${L.length?"#e0a800":"var(--navy)"}"><h3>${title} concerns · ${L.length}</h3>
+      <ul class="list scroll">${L.map(r=>`<li>${nm(r)}<b class="pill e${r[k]}">${r[k]}</b></li>`).join("")||'<li class="small">None (no 3s or 4s)</li>'}</ul></div>`; };
+  document.getElementById("tiles2").innerHTML = `
+   <div class="tile" style="border-left-color:${below.length?"var(--red)":"var(--navy)"}"><h3>Below expectation · ${below.length}</h3>
+     <ul class="list scroll">${below.map(belowLi).join("")||'<li class="small">None</li>'}</ul></div>
+   ${INT?intTiles(all,nm):""}`;
+}
+function intTiles(all,nm){
+  const I=all.filter(r=>r.ivs.length).sort((a,b)=>b.ivs.length-a.ivs.length||a.name.localeCompare(b.name));
+  const Hm=all.filter(r=>r.home.length).sort((a,b)=>b.home.length-a.home.length||a.name.localeCompare(b.name));
+  const subjName=INT_SUBJ[S.subj]||S.subj;
+  const E=all.filter(r=>r.ivElse.length).sort((a,b)=>b.ivElse.length-a.ivElse.length||a.name.localeCompare(b.name));
+  const short=t=>t.replace(/^Text home – /,"Text: ");
+  return `<div class="tile wide" style="border-left-color:#4f9a3d"><h3>Interventions · ${esc(subjName)} · this session · ${I.length}</h3>
+     <ul class="list scroll">${I.map(r=>`<li style="display:block">${nm(r)} <b class="small">(${r.ivs.length})</b>${r.ivs.slice(0,3).map(x=>`<div class="small">${x.code?`<b>${esc(x.code)}</b> `:""}${esc(x.name)}${x.tier2?' <b style="color:var(--red)">· '+esc(x.impact)+'</b>':""}${x.review?` · review <b class="pill ${PILL_CLS[x.status]||""}">${fmtD(x.review)}</b>`:x.status==="Reviewed"?" · reviewed":""}${x.status==="Review overdue"?' <b style="color:var(--red)">due</b>':""}</div>`).join("")}</li>`).join("")||'<li class="small">None logged</li>'}</ul></div>
+   <div class="tile" style="border-left-color:#2f6fb0"><h3>Whole-school interventions · other subjects · this session · ${E.length}</h3>
+     <ul class="list scroll">${E.map(r=>{ const by={}; r.ivElse.forEach(x=>{ const k=x.subj||"No subject"; (by[k]=by[k]||[]).push(x); });
+       return `<li style="display:block">${nm(r)} <b class="small">(${r.ivElse.length})</b>${Object.entries(by).sort((a,b)=>b[1].length-a[1].length).slice(0,4).map(([k,v])=>
+         `<div class="small"><b>${esc(k)}</b>: ${esc([...new Set(v.map(x=>short(x.name)))].slice(0,2).join("; "))}${v.length>2?" …":""}${v.some(x=>x.status==="Review overdue")?' <b style="color:var(--red)">review due</b>':""}</div>`).join("")}</li>`; }).join("")||'<li class="small">None in other subjects</li>'}</ul></div>
+   <div class="tile" style="border-left-color:#e0a800"><h3>Contact home · last 4 weeks · ${Hm.length}</h3>
+     <ul class="list scroll">${Hm.map(r=>`<li style="display:block">${nm(r)}<div class="small">${esc(r.home.map(x=>short(x.name)+(x.subj?" ("+x.subj+")":"")).join("; "))}</div></li>`).join("")||'<li class="small">None logged</li>'}</ul></div>`;
+}
+function pointName(){ const p=D.pts.find(p=>p.idx===S.point); return p? p.name+(p.date?" · "+p.date:"") : ""; }
+
+function profile(scn){
+  const p=D.pupils[scn], pi=S.point;
+  const subs=[...new Set(Object.keys(D.entries).filter(k=>k.startsWith(scn+"|")).map(k=>k.split("|")[1]))];
+  const order=["English","Listening & Talking","Reading","Writing","Maths","Numeracy"];
+  subs.sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b);});
+  const rows=subs.map(s=>{ const en=entry(scn,s,pi)||{}; const v=vsExp(scn,s,pi);
+    const hist=D.pts.filter(x=>x.idx<=pi).map(x=>{const e=entry(scn,s,x.idx); return e&&e.lv?e.lv.code:"·";}).join(" → ");
+    return `<tr><td>${esc(s)}</td><td>${en.lv?`<span class="lv ${en.lv.score==null?"lv0":""}">${esc(en.lv.code)}</span>`:""}</td>
+      <td class="${vsCls(v)}">${v==null?"":(v>0?"+":"")+v}</td>${["E","B","Hw"].map(x=>`<td class="${en[x]?"e"+en[x]:""}">${en[x]??""}</td>`).join("")}
+      <td>${esc(tgtShort(en.tgt))}</td><td>${esc(en.teacher===NOT_LISTED?"":en.teacher||"")}</td><td class="small">${esc(hist)}</td></tr>`; }).join("");
+  document.getElementById("dlgTitle").textContent = `${p.name} · ${p.reg||""}`;
+  document.getElementById("dlgBody").innerHTML = `
+    <div class="small" style="margin-bottom:10px">Attendance <b class="${attCls(p.att)}" style="padding:0 4px">${p.att==null?"–":Math.round(p.att)+"%"}</b> ·
+     Band <b>${esc(p.band)}</b> · Sex ${esc(p.sex||"")} · SIMD ${p.simd??"–"} ·
+     ${["fsm","ce","asn","eal"].filter(k=>p[k]).map(k=>`<span class="flag">${k.toUpperCase()}</span>`).join("")}
+     ${lowLit(scn,pi)?'<span class="flag lit">LOW LITERACY</span>':""}${lowNum(scn,pi)?'<span class="flag lit">LOW NUMERACY</span>':""}</div>
+    <table><thead><tr><th>Subject</th><th>Level</th><th>vs Exp</th><th>E</th><th>B</th><th>H</th><th>Target</th><th>Teacher</th><th>History</th></tr></thead><tbody>${rows}</tbody></table>${supProfile(scn)}${intProfile(scn)}`;
+  document.getElementById("dlg").showModal();
+}
+
+function supProfile(scn){
+  if(!INT) return "";
+  const a=INT.asn[scn]||[], s=INT.sup[scn], c=INT.conf.filter(x=>x.ids.includes(scn));
+  if(!a.length&&!s&&!c.length) return "";
+  const who=x=>x.ids.filter(o=>o!==scn).map(o=>{ const p=D.pupils[o]||(INT.who||{})[o]; return esc(p&&p.name?p.name:"another pupil"); }).join(", ")+(x.note?` – ${esc(x.note)}`:"");
+  return `<h4>Pupil support</h4><div class="small" style="line-height:1.7">
+    ${a.length?`<b>ASN:</b> ${a.filter(x=>x.need).map(x=>`<span class="need${x.info?" info":""}" title="${esc(x.cat)}">${esc(x.need)}</span>`).join(" ")}${a.filter(x=>x.note).map(x=>` <span class="small">${esc(x.note)}</span>`).join(";")}<br>`:""}
+    ${s&&s.early?`<b>Leave early:</b> ${s.early} min${s.earlyNote?" – "+esc(s.earlyNote):""} ${spanTag(s.earlySpan)}<br>`:""}
+    ${s&&s.toilet?`<b>Toilet pass</b>${s.toiletNote?" – "+esc(s.toiletNote):""} ${spanTag(s.toiletSpan)}<br>`:""}
+    ${c.length?`<b style="color:var(--red)">Keep apart from:</b> ${c.map(who).join("; ")}`:""}</div>`;
+}
+function intProfile(scn){
+  if(!INT) return "";
+  const all=INT.by[scn]||[], ses=all.filter(e=>!e.date||e.date>=sessionStart());
+  if(!all.length) return '<h4>Interventions</h4><div class="small">None logged.</div>';
+  const byCat={}; ses.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+1);
+  const due=all.filter(e=>e.status==="Review overdue").length, t2=all.filter(e=>e.tier2).length;
+  return `<h4>Interventions</h4><div class="small" style="margin-bottom:6px">${due?`<b style="color:var(--red)">${due} review${due>1?"s":""} overdue</b> · `:""}${t2?`<b style="color:var(--red)">${t2} low/no impact – consider Tier 2</b> · `:""}This session: <b>${ses.length}</b>${ses.length?" – "+Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+" "+v).join(" · "):""}</div>
+    <table><thead><tr><th>Date</th><th>Subject</th><th>Tier 1 category</th><th>Intervention</th><th>Timescale</th><th>Review</th><th>Staff</th><th>Impact</th><th>Notes</th></tr></thead><tbody>${
+    all.slice(0,15).map(e=>`<tr><td>${e.date?fmtD(e.date):'<span class="small" style="color:var(--red)">no date</span>'}</td><td>${esc(e.subj)}</td>
+      <td class="small" style="text-align:left">${e.code?`<b>${esc(e.code)}</b> ${esc(e.cat)}`:esc(e.cat)}</td>
+      <td style="text-align:left">${esc(e.sub||e.name)}${e.custom&&e.sub?`<div class="small"><i>${esc(e.custom)}</i></div>`:""}</td><td class="small">${esc(tsShort(e.len))}</td>
+      <td>${e.review?`<b class="pill ${PILL_CLS[e.status]||""}">${fmtD(e.review)}</b>`:""}${e.status&&e.status!=="Active"?`<div class="small">${e.status}</div>`:""}</td><td>${esc(e.staff)}</td>
+      <td class="${impCls(e.impact)}">${esc(e.impact)}</td><td class="small" style="text-align:left">${esc(e.notes)}</td></tr>`).join("")}</tbody></table>
+    ${all.length>15?`<div class="small">Showing the latest 15 of ${all.length} – the Interventions report has them all.</div>`:""}`;
+}
+
+// ---------- events ----------
+function start(data, sample){
+  D=data; if(!D.pts.length){ status("No SEEMiS imports found in this file."); return; }
+  S.point=D.pts[D.pts.length-1].idx;
+  fillPoints();
+  document.getElementById("app").style.display="";
+  document.getElementById("sampleNote").style.display = sample?"":"none";
+  status(sample? "Showing sample data." : `Loaded ${Object.keys(D.pupils).length} pupils · tracking points: ${D.pts.map(p=>p.name).join(", ")}`);
+  render();
+}
+function status(t){ document.getElementById("status").textContent=t; }
+let BOOKS=[];
+const bookLabel = fn => { const m=fn.match(/(S[1-6])[ _-]*year[ _-]*group/i)||fn.match(/\b(S[1-6])\b/i); return m? m[1].toUpperCase()+" year group" : fn.replace(/\.xls[xm]$/i,""); };
+function fillBooks(cur){ fill(document.getElementById("book"), (BOOKS.length>1?[["all","All year groups"]]:[]).concat(BOOKS.map((b,i)=>[String(i),b.label])), String(cur));
+  document.getElementById("bookWrap").style.display = BOOKS.length>1?"":"none"; }
+function useBook(i){ const b=BOOKS[i]; S={...S,all:false,bi:null,teacher:"",cls:"",subj:"",filters:new Set()}; fillBooks(i); start(b.data,false); }
+function useAll(){ S={...S,all:true,bi:0,ptOf:{},teacher:"",cls:"",subj:"",filters:new Set()}; fillBooks("all"); start(BOOKS[0].data,false); }
+let INTBOOKS={};
+function mergeInt(){ const k=Object.keys(INTBOOKS); if(!k.length){ INT=null; return; }
+  INT={by:{},who:{},n:0,pupils:0,sup:{},asn:{},conf:[]}; k.forEach(l=>{ const b=INTBOOKS[l]; INT.n+=b.n; INT.pupils+=b.pupils; Object.assign(INT.by,b.by); Object.assign(INT.who,b.who||{});
+    Object.assign(INT.sup,b.sup||{}); Object.assign(INT.asn,b.asn||{}); INT.conf.push(...(b.conf||[])); INT.asnUnmatched=(INT.asnUnmatched||0)+(b.asnUnmatched||0); }); }
+const isTracker = n => /bge.*tracker|tracker.*s[1-6]/i.test(n), isInt = n => /interven/i.test(n);
+const isCombined = n => /s1[^a-z0-9]{0,3}(?:and|&)?[^a-z0-9]{0,3}s2/i.test(n);     // e.g. BGE_Tracker_S1_S2.xlsx
+// One book holding several year groups (tabs "S1 Master Sheet", "S1-12" …): view one year group as if it were its own book
+function prefixView(X, yr){
+  const map={}; X.names.forEach(n=>{ if(n.startsWith(yr+" ")) map[n.slice(yr.length+1)]=n;
+    else { const m=n.match(/^(S\d)-(\d+)$/); if(m&&m[1]===yr) map[m[2]]=n; } });
+  return {names:Object.keys(map), rows:(nm,f)=>X.rows(map[nm],f), cells:(nm,refs)=>X.cells(map[nm],refs)};
+}
+async function loadFiles(files, fromFolder){
+  files=files.filter(f=>/\.xls[xm]$/i.test(f.name) && !f.name.startsWith("~$"));
+  if(fromFolder){
+    files=files.filter(f=>(f.webkitRelativePath||f.name).split("/").length<=2);         // top level of the folder only
+    const named=files.filter(f=>isTracker(f.name)||isInt(f.name)); if(named.length) files=named;
+    // a combined S1 & S2 book replaces the separate year-group books of the same kind
+    var skipped=[];
+    [isTracker,isInt].forEach(kind=>{ if(files.some(f=>kind(f.name)&&!(kind===isTracker&&isInt(f.name))&&isCombined(f.name))){
+      const old=files.filter(f=>kind(f.name)&&!(kind===isTracker&&isInt(f.name))&&!isCombined(f.name)); skipped.push(...old.map(f=>f.name)); files=files.filter(f=>!old.includes(f)); } });
+    // one file per kind + year group: keep the most recently saved
+    const best={}; files.forEach(f=>{ const k=(isInt(f.name)?"I|":"T|")+(isCombined(f.name)?"S1-S2":bookLabel(f.name)); if(!best[k]||f.lastModified>best[k].lastModified) best[k]=f; });
+    skipped.push(...files.filter(f=>!Object.values(best).includes(f)).map(f=>f.name)); files=Object.values(best);
+    BOOKS=[]; INTBOOKS={};
+  }
+  if(!files.length){ status(fromFolder?"No tracker or Interventions books found in that folder.":"No Excel files chosen."); return; }
+  const bad=[];
+  for(const f of files){ status("Reading "+f.name+" …");
+    try{ const X=await openXlsx(await f.arrayBuffer());
+      if(X.names.includes("Intervention Lists")){ INTBOOKS[isCombined(f.name)?"S1–S2":bookLabel(f.name)]=await loadInterventions(X,{by:{},n:0,pupils:0}); continue; }
+      const yrs=[...new Set(X.names.map(n=>(n.match(/^(S\d) Master Sheet$/)||[])[1]).filter(Boolean))].sort();
+      const views=yrs.length? yrs.map(y=>[y+" year group",prefixView(X,y)]) : [[bookLabel(f.name),X]];
+      let got=0;
+      for(const [label,V] of views){ const d=await loadWorkbook(V); if(!d.pts.length) continue; got++;
+        const at=BOOKS.findIndex(b=>b.label===label); if(at>=0) BOOKS[at]={label,data:d}; else BOOKS.push({label,data:d}); }
+      if(!got) throw new Error("no SEEMiS imports found"); }
+    catch(err){ if(!fromFolder||isTracker(f.name)||isInt(f.name)) bad.push(f.name+" ("+err.message+")"); } }
+  mergeInt();
+  BOOKS.sort((a,b)=>a.label.localeCompare(b.label));
+  const intMsg = INT? ` · Interventions: ${INT.n} entries for ${INT.pupils} pupils (${Object.keys(INTBOOKS).sort().join(", ")})`
+    + ` · ASN info for ${Object.keys(INT.asn).length} pupils` : "";
+  const extra = (bad.length?" · Couldn't read: "+bad.join(", "):"") + (skipped&&skipped.length?" · Ignored older copies: "+skipped.join(", "):"");
+  if(BOOKS.length){ if(BOOKS.length>1) useAll(); else useBook(0);
+    status(BOOKS.map(b=>`${b.label}: ${Object.keys(b.data.pupils).length} pupils (latest: ${(x=>x.name+(x.date?" · "+x.date:""))(b.data.pts[b.data.pts.length-1])})`).join(" · ") + intMsg + extra); }
+  else if(INT) status("Interventions loaded"+intMsg.replace(" · Interventions","")+" – now open a BGE tracker book too."+extra);
+  else status("Couldn't read: "+bad.join(", "));
+}
+// ---------- Online: Glow (Microsoft 365) sign-in + read the tracking folder from SharePoint via Microsoft Graph ----------
+// Standard OAuth 2.0 authorisation-code flow with PKCE for single-page apps; tokens live in this tab only (sessionStorage).
+const OL = (()=>{
+  const on = !!(ONLINE.clientId && ONLINE.folderLink) && (location.protocol==="https:" || location.hostname==="localhost");
+  const AUTH = ()=>`https://login.microsoftonline.com/${encodeURIComponent(ONLINE.tenant||"organizations")}/oauth2/v2.0`;
+  const REDIRECT = ()=>location.origin+location.pathname;
+  const SCOPE = "openid profile offline_access https://graph.microsoft.com/Files.Read.All";
+  const b64u = b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const rnd = n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+  const ss = {get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+  async function signIn(){
+    const ver=rnd(48), st=rnd(16), ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ver)));
+    ss.set("cv_pkce",JSON.stringify({ver,st})); ss.set("cv_tried",String(Date.now()));
+    location.assign(AUTH()+"/authorize?"+new URLSearchParams({client_id:ONLINE.clientId,response_type:"code",redirect_uri:REDIRECT(),
+      response_mode:"query",scope:SCOPE,state:st,code_challenge:ch,code_challenge_method:"S256"})); }
+  async function tokenReq(p){
+    const r=await fetch(AUTH()+"/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams({client_id:ONLINE.clientId,scope:SCOPE,...p})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.access_token) throw new Error(j.error_description?String(j.error_description).split(/\r?\n/)[0]:(j.error||"sign-in failed"));
+    ss.set("cv_tok",JSON.stringify({at:j.access_token,rt:j.refresh_token||"",exp:Date.now()+((j.expires_in||3600)-120)*1000}));
+    return j.access_token; }
+  async function handleReturn(){
+    const u=new URL(location.href), code=u.searchParams.get("code"), err=u.searchParams.get("error");
+    if(!code&&!err) return false;
+    let saved=null; try{ saved=JSON.parse(ss.get("cv_pkce")||"null"); }catch(e){} ss.del("cv_pkce");
+    history.replaceState(null,"",REDIRECT());
+    if(err) throw new Error(u.searchParams.get("error_description")||err);
+    if(!saved||saved.st!==u.searchParams.get("state")) throw new Error("the sign-in was interrupted – please try again");
+    await tokenReq({grant_type:"authorization_code",code,redirect_uri:REDIRECT(),code_verifier:saved.ver}); return true; }
+  async function token(){
+    let t=null; try{ t=JSON.parse(ss.get("cv_tok")||"null"); }catch(e){}
+    if(t&&t.at&&Date.now()<t.exp) return t.at;
+    if(t&&t.rt){ try{ return await tokenReq({grant_type:"refresh_token",refresh_token:t.rt}); }catch(e){} }
+    ss.del("cv_tok"); return null; }
+  const signedOut=()=>Object.assign(new Error("signed out"),{signin:true});
+  async function graph(path,headers){
+    const at=await token(); if(!at) throw signedOut();
+    const r=await fetch(/^https:/.test(path)?path:"https://graph.microsoft.com/v1.0"+path,{headers:{Authorization:"Bearer "+at,...(headers||{})}});
+    if(r.status===401){ ss.del("cv_tok"); throw signedOut(); }
+    if(!r.ok){ let m=""; try{ m=(await r.json()).error.message; }catch(e){}
+      throw new Error(r.status===403||r.status===404? "you don't have access to the BGE Tracking folder (ask for it to be shared with you)" : (m||"Microsoft 365 replied "+r.status)); }
+    return r.json(); }
+  async function files(){
+    const share="u!"+btoa(unescape(encodeURIComponent(ONLINE.folderLink.trim()))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
+    const root=await graph(`/shares/${share}/driveItem`,{Prefer:"redeemSharingLinkIfNecessary"});
+    const drive=root.parentReference&&root.parentReference.driveId; let next=`/drives/${drive}/items/${root.id}/children?$top=200`, all=[];
+    while(next){ const j=await graph(next); all.push(...(j.value||[])); next=j["@odata.nextLink"]||null; }
+    return all.filter(i=>i.file&&/\.xls[xm]$/i.test(i.name)&&!i.name.startsWith("~$")).map(i=>({
+      name:i.name, lastModified:Date.parse(i.lastModifiedDateTime)||0, webkitRelativePath:(root.name||"folder")+"/"+i.name, webUrl:i.webUrl||"",
+      arrayBuffer:async()=>{ const d=i["@microsoft.graph.downloadUrl"];
+        const r= d? await fetch(d) : await fetch(`https://graph.microsoft.com/v1.0/drives/${drive}/items/${i.id}/content`,{headers:{Authorization:"Bearer "+await token()}});
+        if(!r.ok) throw new Error("couldn't download it ("+r.status+")"); return r.arrayBuffer(); } })); }
+  function signOut(){ ss.del("cv_tok"); location.assign(AUTH()+"/logout?post_logout_redirect_uri="+encodeURIComponent(REDIRECT())); }
+  return {on,signIn,handleReturn,token,files,signOut,recentTry:()=>Date.now()-(+ss.get("cv_tried")||0)<60000};
+})();
+async function onlineLoad(){
+  status("Reading the BGE Tracking folder from SharePoint …");
+  try{
+    const items=await OL.files();
+    if(!items.length){ status("The BGE Tracking folder has no Excel books in it."); return; }
+    const intBook=items.filter(f=>isInt(f.name)).sort((a,b)=>b.lastModified-a.lastModified)[0];
+    const a=document.getElementById("intLink"); if(intBook&&intBook.webUrl){ a.href=intBook.webUrl; a.style.display=""; }
+    await loadFiles(items,true);
+  }catch(e){
+    if(e.signin&&!OL.recentTry()) return OL.signIn();
+    status(e.signin? "Please sign in again." : "Couldn't read the tracking folder: "+e.message+". You can still open a copy from this computer.");
+    document.getElementById("olSignIn").style.display=""; if(!e.signin) document.getElementById("localBox").style.display=""; } }
+async function onlineStart(){
+  if(!OL.on) return;
+  document.getElementById("olBox").style.display=""; document.getElementById("localBox").style.display="none";
+  try{
+    await OL.handleReturn();
+    if(!await OL.token()){
+      if(OL.recentTry()){ status("Not signed in."); document.getElementById("olSignIn").style.display=""; return; }
+      status("Signing in with Glow …"); return OL.signIn(); }
+    await onlineLoad();
+  }catch(e){ status("Sign-in didn't work: "+e.message); document.getElementById("olSignIn").style.display=""; document.getElementById("localBox").style.display=""; } }
+document.getElementById("olReload").onclick=()=>onlineLoad();
+document.getElementById("olSignIn").onclick=()=>OL.signIn();
+document.getElementById("olSignOut").onclick=()=>OL.signOut();
+document.getElementById("olLocal").onclick=()=>{ document.getElementById("localBox").style.display=""; };
+document.getElementById("file").addEventListener("change", e=>{ const f=[...e.target.files]; e.target.value=""; if(f.length) loadFiles(f,false); });
+document.getElementById("folder").addEventListener("change", e=>{ const f=[...e.target.files]; e.target.value=""; if(f.length) loadFiles(f,true); });
+document.getElementById("book").onchange=e=>{ const keep=document.getElementById("status").textContent; if(e.target.value==="all") useAll(); else useBook(+e.target.value); status(keep); };
+document.getElementById("mode").onchange=e=>{S.mode=e.target.value;S.cls="";S.subj="";render();};
+document.getElementById("teacher").onchange=e=>{S.teacher=e.target.value;S.cls="";S.subj="";render();};
+document.getElementById("cls").onchange=e=>{S.cls=e.target.value;S.subj="";render();};
+document.getElementById("point").onchange=e=>{S.point=+e.target.value; if(S.all) S.ptOf[S.bi]=S.point; render();};
+document.getElementById("search").oninput=e=>{S.search=e.target.value;render();};
+document.getElementById("clearBtn").onclick=()=>{S.filters.clear();S.search="";document.getElementById("search").value="";render();};
+document.getElementById("subjTabs").onclick=e=>{const t=e.target.closest(".tab"); if(t){S.subj=t.dataset.s;render();}};
+document.getElementById("chips").onclick=e=>{const c=e.target.closest(".chip"); if(c){const k=c.dataset.k; S.filters.has(k)?S.filters.delete(k):S.filters.add(k); render();}};
+document.getElementById("tiles2").onclick=e=>{const n=e.target.closest(".name"); if(n) profile(n.dataset.scn);};
+document.getElementById("tiles3").onclick=e=>{const n=e.target.closest(".name"); if(n) profile(n.dataset.scn);};
+["asnGroups","asnCards"].forEach(id=>document.getElementById(id).onclick=e=>{const n=e.target.closest(".name"); if(n) profile(n.dataset.scn);});
+document.getElementById("tbl").onclick=e=>{const th=e.target.closest("th"); if(th){const k=th.dataset.k; if(k==="flags")return; S.sort = S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:1}; render(); return;}
+  const n=e.target.closest(".name"); if(n) profile(n.dataset.scn);};
+const dlg=document.getElementById("dlg");
+
+// ---------- Interventions report (every logged intervention, filterable, CSV) ----------
+const rep=document.getElementById("rep"), R={yr:"",subj:"",code:"",st:"",since:"session",q:""};
+function repEntries(){ const out=[]; if(!INT) return out;
+  for(const scn in INT.by){ const w=INT.who[scn]||{}, p=BOOKS.map(b=>b.data.pupils[scn]).find(Boolean)||{};
+    const reg=w.reg||p.reg||"", yr=w.yr||(/^\d/.test(reg)?"S"+reg[0]:"");
+    INT.by[scn].forEach(e=>out.push({...e,scn,pupil:w.name||p.name||scn,reg,yr})); }
+  return out; }
+const REP_ST=[["","Any status"],["open","Not yet reviewed"],["Review overdue","Review overdue"],["Review soon","Review due within 7 days"],["tier2","Low / No impact (Tier 2?)"],["reviewed","Reviewed"]];
+function repFiltered(){ const ss=sessionStart(), q=R.q.toLowerCase();
+  return repEntries().filter(e=>(!R.yr||e.yr===R.yr)&&(!R.subj||e.subj===R.subj)&&(!R.code||(R.code==="custom"?!e.code:e.code===R.code))
+    &&(R.since!=="session"||!e.date||e.date>=ss)
+    &&(!R.st||(R.st==="open"?!e.impact:R.st==="tier2"?e.tier2:R.st==="reviewed"?!!e.impact:e.status===R.st))
+    &&(!q||e.pupil.toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||9e15)-(a.date||9e15)||a.pupil.localeCompare(b.pupil)); }
+function openReport(){
+  const all=repEntries(), uniq=f=>[...new Set(all.map(f).filter(Boolean))].sort();
+  const codes=[...new Map(all.filter(e=>e.code).map(e=>[e.code,e.code+" "+e.cat])).entries()].sort();
+  const sel=(id,opts,cur)=>`<select data-r="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  document.getElementById("repFilters").innerHTML=
+    `<label class="f">Year group ${sel("yr",[["","S1 & S2"]].concat(uniq(e=>e.yr).map(y=>[y,y])),R.yr)}</label>`+
+    `<label class="f">Subject ${sel("subj",[["","All subjects"]].concat(uniq(e=>e.subj).map(s=>[s,s])),R.subj)}</label>`+
+    `<label class="f">Tier 1 category ${sel("code",[["","All categories"]].concat(codes,all.some(e=>!e.code)?[["custom","Custom only (4)"]]:[]),R.code)}</label>`+
+    `<label class="f">Status / impact ${sel("st",REP_ST,R.st)}</label>`+
+    `<label class="f">Dates ${sel("since",[["session","This session"],["all","All time"]],R.since)}</label>`+
+    `<label class="f">Pupil <input type="search" data-r="q" value="${esc(R.q)}" placeholder="Name…"></label>`+
+    `<button class="ghost" id="repCsv" style="align-self:flex-end">Download CSV</button>`;
+  rep.showModal(); repRender(); }
+function repRender(){
+  const L=repFiltered(), n=f=>L.filter(f).length, byC={};
+  L.forEach(e=>{ const k=e.code?e.code+" "+e.cat:"Custom"; byC[k]=(byC[k]||0)+1; });
+  document.getElementById("repSum").innerHTML=`<b>${L.length}</b> interventions for <b>${new Set(L.map(e=>e.scn)).size}</b> pupils · not yet reviewed <b>${n(e=>!e.impact)}</b> · `+
+    `<b style="color:var(--red)">review overdue ${n(e=>e.status==="Review overdue")}</b> · <b style="color:var(--red)">low / no impact ${n(e=>e.tier2)}</b> · high / medium impact ${n(e=>/^[12]/.test(e.impact))}`+
+    (L.length?`<br>${Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+" "+v).join(" · ")}`:"");
+  const H=["Pupil","Year","Reg","Subject","Date","Tier 1 category","Intervention","Timescale","Review","Status","Impact","Staff","Notes"];
+  document.getElementById("repTbl").innerHTML=`<thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>`+(L.length?L.map(e=>`<tr>
+    <td class="l"><span class="name" data-scn="${e.scn}">${esc(e.pupil)}</span></td><td>${esc(e.yr)}</td><td>${esc(e.reg)}</td><td class="l">${esc(e.subj)}</td>
+    <td>${e.date?fmtD(e.date):'<span style="color:var(--red)">no date</span>'}</td><td class="l small">${e.code?`<b>${esc(e.code)}</b> ${esc(e.cat)}`:"Custom"}</td>
+    <td class="l">${esc(e.sub||e.name)}${e.custom&&e.sub?`<div class="small"><i>${esc(e.custom)}</i></div>`:""}</td><td class="small">${esc(tsShort(e.len))}</td>
+    <td>${e.review?`<b class="pill ${PILL_CLS[e.status]||""}">${fmtD(e.review)}</b>`:""}</td><td class="small ${stCls(e.status)}">${esc(e.status)}</td>
+    <td class="${impCls(e.impact)}">${esc(e.impact)}</td><td>${esc(e.staff)}</td><td class="l small">${esc(e.notes)}</td></tr>`).join("")
+    :`<tr><td colspan="13" class="empty">No interventions match these filters.</td></tr>`)+"</tbody>"; }
+function repCsv(){
+  const d=x=>x?x.toISOString().slice(0,10).split("-").reverse().join("/"):"", q=v=>{ v=String(v??""); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const rows=[["Pupil","Year","Reg","SCN","Subject","Date started","Main category (1A)","Sub-category (1B)","Custom intervention (4)","Review timescale (2)","Review date","Status","Impact rating (3)","Staff","Notes"]]
+    .concat(repFiltered().map(e=>[e.pupil,e.yr,e.reg,e.scn,e.subj,d(e.date),e.main||"",e.sub||"",e.custom||(e.code?"":e.name),e.len,d(e.review),e.status,e.impact,e.staff,e.notes]));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));
+  a.download="Interventions report "+new Date().toISOString().slice(0,10)+".csv"; document.body.appendChild(a); a.click(); a.remove(); }
+document.getElementById("repBtn").onclick=openReport;
+document.getElementById("repFilters").addEventListener("input",e=>{ const k=e.target.dataset.r; if(k){ R[k]=e.target.value; repRender(); } });
+document.getElementById("repFilters").addEventListener("click",e=>{ if(e.target.id==="repCsv") repCsv(); });
+document.getElementById("repTbl").onclick=e=>{ const n=e.target.closest(".name"); if(n&&D&&D.pupils[n.dataset.scn]) profile(n.dataset.scn); };
+
+// ---------- Give feedback (Beta) – fills a row for the Feedback tab of the Interventions book ----------
+const fbd=document.getElementById("fbd");
+const store={ get(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+function openFeedback(){
+  const me=store.get("cv_fb_me")||{}, opt=(l,cur)=>`<option value=""></option>`+l.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("");
+  document.getElementById("fbBody").innerHTML=`<div class="small" style="margin-bottom:10px">Your feedback goes on the <b>Feedback</b> tab of the Interventions book. Fill this in, click <b>Copy row</b>, then open the Interventions book → Feedback tab → click column A of the first empty row → paste (Ctrl + V).</div>
+   <div class="fbform">
+    <label class="f">Name <input type="text" id="fbName" value="${esc(me.name||"")}"></label>
+    <label class="f">Faculty / Department <select id="fbDept">${opt(FBL.depts,me.dept)}</select></label>
+    <label class="f">Role <select id="fbRole">${opt(FBL.roles,me.role)}</select></label>
+    <label class="f">Stage <select id="fbStage">${opt(FBL.stages,me.stage||"BGE")}</select></label>
+    <label class="f">FB1 · System area tested <select id="fb1">${opt(FBL.fb1)}</select></label>
+    <label class="f">FB2 · Feedback focus area <select id="fb2">${opt(FBL.fb2)}</select></label>
+   </div>
+   <div class="f" style="margin:12px 0 4px;font-size:12px;color:var(--muted)">FB3 · Agreement / usability rating</div>
+   <div class="rate">${FBL.fb3.map((v,i)=>`<label><input type="radio" name="fb3" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div>
+   <label class="f" style="margin-top:12px">FB4 · Comments & specific suggestions – what worked well, any missing/unclear drop-downs, friction points, or dashboard/CLPL suggestions (max 500)
+     <textarea id="fb4" maxlength="500"></textarea></label>
+   <div class="row" style="margin-top:12px"><button id="fbCopy">Copy row</button><span class="small" id="fbMsg"></span></div>
+   <textarea id="fbRow" readonly style="display:none;width:100%;margin-top:8px;font-size:11px;min-height:40px"></textarea>`;
+  fbd.showModal(); }
+document.getElementById("fbBtn").onclick=openFeedback;
+fbd.addEventListener("click",async e=>{ if(e.target.id!=="fbCopy") return;
+  const v=id=>(document.getElementById(id).value||"").trim(), r3=(fbd.querySelector('input[name=fb3]:checked')||{}).value||"";
+  const msg=document.getElementById("fbMsg");
+  if(!v("fb1")||!r3||!v("fb4")){ msg.innerHTML='<b style="color:var(--red)">Please pick FB1, a rating and add a comment.</b>'; return; }
+  store.set("cv_fb_me",{name:v("fbName"),dept:v("fbDept"),role:v("fbRole"),stage:v("fbStage")});
+  const t=new Date(), date=[t.getDate(),t.getMonth()+1,t.getFullYear()].map(x=>String(x).padStart(2,"0")).join("/");
+  const row=[date,v("fbName"),v("fbDept"),v("fbRole"),v("fbStage"),v("fb1"),v("fb2"),r3,v("fb4")].map(x=>x.replace(/[\t\r\n]+/g," ")).join("\t");
+  const box=document.getElementById("fbRow"); box.value=row; box.style.display="";
+  let ok=false; try{ await navigator.clipboard.writeText(row); ok=true; }catch(err){ box.select(); try{ ok=document.execCommand("copy"); }catch(e2){} }
+  msg.innerHTML= ok? '<b style="color:#2e6b22">Copied.</b> Now paste it into column A of the first empty row on the Feedback tab.' : 'Select the text below, copy it (Ctrl + C), then paste it into the Feedback tab.'; });
+
+// ---------- sample data (made-up pupils) ----------
+document.getElementById("sampleBtn").onclick=()=>{
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+  const first=["Amy","Ben","Cara","Dylan","Eilidh","Finn","Grace","Harris","Isla","Jack","Kayla","Liam","Mia","Noah","Orla","Paul","Ruby","Sam","Tia","Ewan","Zara","Cole","Leah","Ross","Skye","Kai","Nina","Owen"];
+  const last=["Sample","Example","Demo","Test","Mock","Model","Pilot","Trial"];
+  const pupils={}, entries={}; const subjects=["English","Reading","Writing","Listening & Talking","Maths","Numeracy","Science","Music"];
+  const classes={"English":"ENG1A","Reading":"ENG1A","Writing":"ENG1A","Listening & Talking":"ENG1A","Maths":"MAT1B","Numeracy":"NUM1A","Science":"SCI1A","Music":"MUS1A"};
+  const teachers={"ENG1A":"Ms Example","MAT1B":"Mr Sample","NUM1A":"Mr Sample","SCI1A":"Dr Demo","MUS1A":"Mrs Model"};
+  first.forEach((f,i)=>{
+    const scn="9000000"+String(i).padStart(2,"0");
+    pupils[scn]={scn,name:f+" "+last[i%last.length],reg:i<14?"1A1":"1A2",sex:i%2?"M":"F",simd:1+Math.floor(rnd()*8),
+      ce:rnd()<.08,asn:rnd()<.35,eal:rnd()<.08,fsm:rnd()<.35,att:Math.round((65+rnd()*35)*10)/10,band:rnd()<.2?HI:rnd()<.25?LO:MID};
+    const base=6+Math.floor(rnd()*6);
+    subjects.forEach(s=>{ const e={}; let sc=Math.max(1,Math.min(20,base+Math.floor(rnd()*3)-1));
+      [1,2].forEach(pi=>{ if(pi===2) sc=Math.min(20,sc+Math.floor(rnd()*3)-(rnd()<.15?1:0));
+        const none = s==="Science" && pi===1;
+        e[pi]={lv: none?{code:"0"+"AB"[Math.floor(rnd()*2)],score:null}:{code:CODES[sc-1],score:sc}, cls:classes[s], teacher:teachers[classes[s]],
+          E:1+Math.floor(rnd()*rnd()*4),B:1+Math.floor(rnd()*rnd()*4),Hw:1+Math.floor(rnd()*rnd()*4),
+          tgt:["Meeting","Meeting","Partially meeting","Not yet meeting"][Math.floor(rnd()*rnd()*4)],path:""}; });
+      entries[scn+"|"+s]=e; });
+  });
+  const exp={}; const mid=[8,10,11,11,12,12];
+  subjects.forEach(s=>{ exp[s+"|"+MID]=mid; exp[s+"|"+HI]=mid.map(x=>x+2); exp[s+"|"+LO]=mid.map(x=>x-2); });
+  BOOKS=[]; INT=null; INTBOOKS={}; document.getElementById("bookWrap").style.display="none";
+  S={...S,all:false,mode:"teacher",teacher:"Ms Example",cls:"",subj:"",filters:new Set()};
+  start({pts:[{name:"S1 T1",idx:1},{name:"S1 T2",idx:2}],pupils,entries,exp}, true);
+};
+onlineStart();
+</script>
+</body>
+</html>
